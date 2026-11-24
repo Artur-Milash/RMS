@@ -3,7 +3,7 @@ package com.rms.restaurant_management_system.restaurant_table.controller;
 import com.rms.restaurant_management_system.restaurant_table.dto.TableCreateRequest;
 import com.rms.restaurant_management_system.restaurant_table.dto.TableResponse;
 import com.rms.restaurant_management_system.restaurant_table.dto.TableUpdateRequest;
-import com.rms.restaurant_management_system.restaurant_table.model.RestaurantTable;
+import com.rms.restaurant_management_system.restaurant_table.mapper.TableMapper;
 import com.rms.restaurant_management_system.restaurant_table.service.RestaurantTableService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,36 +20,37 @@ import java.util.List;
 public class TableController {
 
     private final RestaurantTableService tableService;
+    private final TableMapper tableMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER')")
     public List<TableResponse> getAll() {
-        return tableService.getAll().stream().map(this::toResponse).toList();
+        return tableMapper.toResponseList(tableService.getAll());
     }
 
     @GetMapping("/available")
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER')")
     public List<TableResponse> getAvailable() {
-        return tableService.getAvailable().stream().map(this::toResponse).toList();
+        return tableMapper.toResponseList(tableService.getAvailable());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER')")
     public TableResponse getById(@PathVariable Long id) {
-        return toResponse(tableService.getById(id));
+        return tableMapper.toResponse(tableService.getById(id));
     }
 
     @PostMapping
     @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<TableResponse> create(@Valid @RequestBody TableCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(toResponse(tableService.create(request)));
+            .body(tableMapper.toResponse(tableService.create(request)));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER')")
     public TableResponse update(@PathVariable Long id, @Valid @RequestBody TableUpdateRequest request) {
-        return toResponse(tableService.update(id, request));
+        return tableMapper.toResponse(tableService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
@@ -57,9 +58,5 @@ public class TableController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         tableService.delete(id);
         return ResponseEntity.noContent().build();
-    }
-
-    private TableResponse toResponse(RestaurantTable table) {
-        return new TableResponse(table.getId(), table.getNumber(), table.getSeatsCount(), table.getStatus());
     }
 }

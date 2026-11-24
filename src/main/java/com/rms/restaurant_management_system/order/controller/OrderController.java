@@ -4,16 +4,14 @@ import com.rms.restaurant_management_system.order.dto.OrderCreateRequest;
 import com.rms.restaurant_management_system.order.dto.OrderResponse;
 import com.rms.restaurant_management_system.order.model.Order;
 import com.rms.restaurant_management_system.order.service.OrderService;
-import com.rms.restaurant_management_system.order.order_item.dto.OrderItemResponse;
-import com.rms.restaurant_management_system.order.order_item.model.OrderItem;
 import com.rms.restaurant_management_system.order.order_item.service.OrderItemService;
+import com.rms.restaurant_management_system.auth.service.CurrentUserService;
+import com.rms.restaurant_management_system.order.mapper.OrderMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +23,8 @@ public class OrderController {
 
     private final OrderService orderService;
     private final OrderItemService orderItemService;
+    private final OrderMapper orderMapper;
+    private final CurrentUserService currentUserService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER', 'CHEF')")
@@ -53,9 +53,8 @@ public class OrderController {
     @PostMapping
     @PreAuthorize("hasRole('WAITER')")
     public ResponseEntity<OrderResponse> create(
-            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody OrderCreateRequest request) {
-        Long waiterId = jwt.getClaim("userId");
+        Long waiterId = currentUserService.currentUserId();
         Order order = orderService.createOrder(request.tableId(), waiterId, request.items());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(order));
     }
@@ -75,16 +74,6 @@ public class OrderController {
     }
 
     private OrderResponse toResponse(Order order) {
-        List<OrderItemResponse> items = orderItemService.getOrderItems(order.getId()).stream()
-                .map(this::toItemResponse)
-                .toList();
-        return new OrderResponse(order.getId(), order.getTable().getId(), order.getTable().getNumber(),
-                order.getWaiter().getId(), order.getWaiter().getFullName(), order.getCreatedAt(), order.getStatus(), items);
-    }
-
-    private OrderItemResponse toItemResponse(OrderItem item) {
-        return new OrderItemResponse(item.getId(), item.getMenuItem().getId(), item.getMenuItem().getName(),
-                item.getQuantity(), item.getStatus(), item.getPriceAtOrder(),
-                item.getPriceAtOrder().multiply(java.math.BigDecimal.valueOf(item.getQuantity())));
+        return orderMapper.toResponse(order, orderItemService.getOrderItems(order.getId()));
     }
 }

@@ -5,6 +5,7 @@ import com.rms.restaurant_management_system.reservation.dto.ReservationResponse;
 import com.rms.restaurant_management_system.reservation.dto.ReservationUpdateRequest;
 import com.rms.restaurant_management_system.reservation.model.Reservation;
 import com.rms.restaurant_management_system.reservation.service.ReservationService;
+import com.rms.restaurant_management_system.reservation.mapper.ReservationMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,33 +22,34 @@ import java.util.List;
 public class ReservationController {
 
     private final ReservationService reservationService;
+    private final ReservationMapper reservationMapper;
 
     @GetMapping
     public List<ReservationResponse> getAll() {
-        return reservationService.getAll().stream().map(this::toResponse).toList();
+        return reservationMapper.toResponseList(reservationService.getAll());
     }
 
     @GetMapping("/{id}")
     public ReservationResponse getById(@PathVariable Long id) {
-        return toResponse(reservationService.getReservation(id));
+        return reservationMapper.toResponse(reservationService.getReservation(id));
     }
 
     @GetMapping("/table/{tableId}")
     public List<ReservationResponse> getByTable(@PathVariable Long tableId) {
-        return reservationService.getTableReservations(tableId).stream().map(this::toResponse).toList();
+        return reservationMapper.toResponseList(reservationService.getTableReservations(tableId));
     }
 
     @PostMapping
     public ResponseEntity<ReservationResponse> create(@Valid @RequestBody ReservationCreateRequest request) {
         Reservation reservation = reservationService.createReservation(request.tableId(), request.customerName(),
                 request.customerPhone(), request.reservationTime());
-        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(reservation));
+        return ResponseEntity.status(HttpStatus.CREATED).body(reservationMapper.toResponse(reservation));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER')")
     public ReservationResponse update(@PathVariable Long id, @Valid @RequestBody ReservationUpdateRequest request) {
-        return toResponse(reservationService.update(id, request));
+        return reservationMapper.toResponse(reservationService.update(id, request));
     }
 
     @PostMapping("/{id}/complete")
@@ -67,11 +69,5 @@ public class ReservationController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         reservationService.delete(id);
         return ResponseEntity.noContent().build();
-    }
-
-    private ReservationResponse toResponse(Reservation reservation) {
-        return new ReservationResponse(reservation.getId(), reservation.getTable().getId(),
-                reservation.getTable().getNumber(), reservation.getCustomerName(), reservation.getCustomerPhone(),
-                reservation.getReservationTime(), reservation.getStatus());
     }
 }

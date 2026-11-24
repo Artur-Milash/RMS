@@ -2,6 +2,8 @@ package com.rms.restaurant_management_system.menu_item.controller;
 
 import com.rms.restaurant_management_system.menu_item.dto.MenuItemCreateRequest;
 import com.rms.restaurant_management_system.menu_item.dto.MenuItemResponse;
+import com.rms.restaurant_management_system.menu_item.dto.MenuItemUpdateRequest;
+import com.rms.restaurant_management_system.menu_item.mapper.MenuItemMapper;
 import com.rms.restaurant_management_system.menu_item.model.MenuItem;
 import com.rms.restaurant_management_system.menu_item.service.MenuService;
 import jakarta.validation.Valid;
@@ -19,6 +21,7 @@ import java.util.List;
 public class MenuItemController {
 
     private final MenuService menuService;
+    private final MenuItemMapper menuItemMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER', 'CHEF')")
@@ -49,7 +52,7 @@ public class MenuItemController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER')")
-    public MenuItemResponse update(@PathVariable Long id, @Valid @RequestBody MenuItemCreateRequest request) {
+    public MenuItemResponse update(@PathVariable Long id, @Valid @RequestBody MenuItemUpdateRequest request) {
         return toResponse(menuService.update(id, request));
     }
 
@@ -65,7 +68,6 @@ public class MenuItemController {
     }
 
     private MenuItemResponse toResponse(MenuItem item, boolean available) {
-        return new MenuItemResponse(item.getId(), item.getName(), item.getDescription(), item.getPrice(),
-                item.isActive(), item.isActive() && available);
+        return menuItemMapper.toResponse(item, available);
     }
 }

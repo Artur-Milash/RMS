@@ -5,6 +5,7 @@ import com.rms.restaurant_management_system.common.exception.ResourceNotFoundExc
 import com.rms.restaurant_management_system.auth.dto.RegisterRequest;
 import com.rms.restaurant_management_system.user.dto.UserCreateRequest;
 import com.rms.restaurant_management_system.user.dto.UserResponse;
+import com.rms.restaurant_management_system.user.mapper.UserMapper;
 import com.rms.restaurant_management_system.user.model.User;
 import com.rms.restaurant_management_system.user.model.UserRole;
 import com.rms.restaurant_management_system.user.repo.UserRepository;
@@ -21,6 +22,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAll() {
@@ -137,12 +139,6 @@ public class UserService {
     }
 
     private UserResponse toResponse(User user) {
-        return new UserResponse(
-                user.getId(),
-                user.getFullName(),
-                user.getLogin(),
-                user.getRole(),
-                user.isActive()
-        );
+        return userMapper.toResponse(user);
     }
 }

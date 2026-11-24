@@ -4,6 +4,7 @@ import com.rms.restaurant_management_system.common.exception.BusinessConflictExc
 import com.rms.restaurant_management_system.common.exception.ResourceNotFoundException;
 import com.rms.restaurant_management_system.restaurant_table.dto.TableCreateRequest;
 import com.rms.restaurant_management_system.restaurant_table.dto.TableUpdateRequest;
+import com.rms.restaurant_management_system.restaurant_table.mapper.TableMapper;
 import com.rms.restaurant_management_system.restaurant_table.model.RestaurantTable;
 import com.rms.restaurant_management_system.restaurant_table.model.TableStatus;
 import com.rms.restaurant_management_system.restaurant_table.repo.TableRepository;
@@ -18,6 +19,7 @@ import java.util.List;
 public class RestaurantTableService {
 
     private final TableRepository tableRepository;
+    private final TableMapper tableMapper;
 
     @Transactional(readOnly = true)
     public List<RestaurantTable> getAll() {
@@ -40,12 +42,7 @@ public class RestaurantTableService {
             throw new BusinessConflictException("Table number already exists");
         }
 
-        RestaurantTable table = RestaurantTable.builder()
-                .number(request.number())
-                .seatsCount(request.seatsCount())
-                .status(TableStatus.FREE)
-                .build();
-        return tableRepository.save(table);
+        return tableRepository.save(tableMapper.toEntity(request));
     }
 
     @Transactional
@@ -57,9 +54,7 @@ public class RestaurantTableService {
                     throw new BusinessConflictException("Table number already exists");
                 });
 
-        table.setNumber(request.number());
-        table.setSeatsCount(request.seatsCount());
-        table.setStatus(request.status());
+        tableMapper.updateEntity(request, table);
         return tableRepository.save(table);
     }
 

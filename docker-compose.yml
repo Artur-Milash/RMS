@@ -17,6 +17,22 @@ services:
       timeout: 5s
       retries: 5
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: restaurant-keycloak
+    restart: unless-stopped
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./keycloak/restaurant-realm.json:/opt/keycloak/data/import/restaurant-realm.json:ro
+
   app:
     build:
       context: .
@@ -31,9 +47,15 @@ services:
       DB_PASSWORD: restaurant
       JWT_SECRET: S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=
       JWT_EXPIRATION_SECONDS: 3600
+      KEYCLOAK_CLIENT_SECRET: restaurant-app-secret
+      KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/token
+      KEYCLOAK_USER_INFO_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/userinfo
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/certs
     depends_on:
       postgres:
         condition: service_healthy
+      keycloak:
+        condition: service_started
 
 volumes:
   restaurant_postgres_data:

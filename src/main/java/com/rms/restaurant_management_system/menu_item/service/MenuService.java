@@ -2,6 +2,8 @@ package com.rms.restaurant_management_system.menu_item.service;
 
 import com.rms.restaurant_management_system.common.exception.ResourceNotFoundException;
 import com.rms.restaurant_management_system.menu_item.dto.MenuItemCreateRequest;
+import com.rms.restaurant_management_system.menu_item.dto.MenuItemUpdateRequest;
+import com.rms.restaurant_management_system.menu_item.mapper.MenuItemMapper;
 import com.rms.restaurant_management_system.menu_item.model.MenuItem;
 import com.rms.restaurant_management_system.menu_item.repo.MenuItemRepository;
 import com.rms.restaurant_management_system.product.model.Product;
@@ -19,6 +21,7 @@ public class MenuService {
 
     private final MenuItemRepository menuItemRepository;
     private final RecipeItemRepository recipeItemRepository;
+    private final MenuItemMapper menuItemMapper;
 
     @Transactional(readOnly = true)
     public List<MenuItem> getAvailableMenu() {
@@ -41,22 +44,13 @@ public class MenuService {
 
     @Transactional
     public MenuItem create(MenuItemCreateRequest request) {
-        MenuItem menuItem = MenuItem.builder()
-                .name(request.name())
-                .description(request.description())
-                .price(request.price())
-                .active(request.active())
-                .build();
-        return menuItemRepository.save(menuItem);
+        return menuItemRepository.save(menuItemMapper.toEntity(request));
     }
 
     @Transactional
-    public MenuItem update(Long id, MenuItemCreateRequest request) {
+    public MenuItem update(Long id, MenuItemUpdateRequest request) {
         MenuItem menuItem = findMenuItem(id);
-        menuItem.setName(request.name());
-        menuItem.setDescription(request.description());
-        menuItem.setPrice(request.price());
-        menuItem.setActive(request.active());
+        menuItemMapper.updateEntity(request, menuItem);
         return menuItemRepository.save(menuItem);
     }
 

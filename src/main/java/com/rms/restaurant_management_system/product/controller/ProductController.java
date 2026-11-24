@@ -3,7 +3,7 @@ package com.rms.restaurant_management_system.product.controller;
 import com.rms.restaurant_management_system.product.dto.ProductCreateRequest;
 import com.rms.restaurant_management_system.product.dto.ProductResponse;
 import com.rms.restaurant_management_system.product.dto.ProductUpdateRequest;
-import com.rms.restaurant_management_system.product.model.Product;
+import com.rms.restaurant_management_system.product.mapper.ProductMapper;
 import com.rms.restaurant_management_system.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,30 +20,31 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final ProductMapper productMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public List<ProductResponse> getAll() {
-        return productService.getAll().stream().map(this::toResponse).toList();
+        return productMapper.toResponseList(productService.getAll());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ProductResponse getById(@PathVariable Long id) {
-        return toResponse(productService.getById(id));
+        return productMapper.toResponse(productService.getById(id));
     }
 
     @PostMapping
     @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-            .body(toResponse(productService.create(request)));
+            .body(productMapper.toResponse(productService.create(request)));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER')")
     public ProductResponse update(@PathVariable Long id, @Valid @RequestBody ProductUpdateRequest request) {
-        return toResponse(productService.update(id, request));
+        return productMapper.toResponse(productService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
@@ -51,9 +52,5 @@ public class ProductController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         productService.delete(id);
         return ResponseEntity.noContent().build();
-    }
-
-    private ProductResponse toResponse(Product product) {
-        return new ProductResponse(product.getId(), product.getName(), product.getUnit(), product.getStockQuantity());
     }
 }

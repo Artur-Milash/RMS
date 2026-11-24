@@ -1,0 +1,263 @@
+@baseUrl = http://localhost:8080
+
+### OIDC (UI): open http://localhost:8080 in a browser, you are redirected to Keycloak (admin/admin123, waiter/waiter123, chef/chef123)
+
+### Swagger UI: http://localhost:8080/swagger-ui.html
+
+### Login as MANAGER (admin)
+# @name Login_as_MANAGER_admin
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "login": "admin",
+  "password": "admin123"
+}
+
+> {%
+  client.global.set("managerToken", response.body.accessToken);
+%}
+
+### Login as WAITER
+# @name Login_as_WAITER
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "login": "waiter",
+  "password": "waiter123"
+}
+
+> {%
+  client.global.set("waiterToken", response.body.accessToken);
+%}
+
+### Login as CHEF
+# @name Login_as_CHEF
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "login": "chef",
+  "password": "chef123"
+}
+
+> {%
+  client.global.set("chefToken", response.body.accessToken);
+%}
+
+### Register new user (WAITER role)
+# @name Register_new_user_WAITER_role
+POST {{baseUrl}}/api/auth/register
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fullName": "Demo Waiter",
+  "login": "demo_waiter_{{$timestamp}}",
+  "password": "secret123"
+}
+
+### JWT: current user (MANAGER)
+# @name JWT_current_user_MANAGER
+GET {{baseUrl}}/api/me
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+### No token -> 401
+# @name No_token_401
+GET {{baseUrl}}/api/products
+Accept: application/json
+
+### Invalid token -> 401
+# @name Invalid_token_401
+GET {{baseUrl}}/api/products
+Authorization: Bearer invalid
+Accept: application/json
+
+### PreAuthorize: MANAGER creates product
+# @name PreAuthorize_MANAGER_creates_product
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Tomatoes {{$timestamp}}",
+  "unit": "KG",
+  "stockQuantity": 10.0
+}
+
+> {%
+  client.global.set("productId", response.body.id);
+%}
+
+### CRUD: read product
+# @name CRUD_read_product
+GET {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+### CRUD: list products (CHEF)
+# @name CRUD_list_products_CHEF
+GET {{baseUrl}}/api/products
+Authorization: Bearer {{chefToken}}
+Accept: application/json
+
+### CRUD: update product
+# @name CRUD_update_product
+PUT {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Fresh tomatoes {{$timestamp}}",
+  "unit": "KG",
+  "stockQuantity": 15.0
+}
+
+### PreAuthorize: WAITER lists products -> 403
+# @name PreAuthorize_WAITER_lists_products_403
+GET {{baseUrl}}/api/products
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+
+### PreAuthorize: CHEF deletes product -> 403
+# @name PreAuthorize_CHEF_deletes_product_403
+DELETE {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{chefToken}}
+Accept: application/json
+
+### SecurityFilterChain: WAITER lists users -> 403
+# @name SecurityFilterChain_WAITER_lists_users_403
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+
+### SecurityFilterChain: CHEF lists users -> 403
+# @name SecurityFilterChain_CHEF_lists_users_403
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{chefToken}}
+Accept: application/json
+
+### SecurityFilterChain: MANAGER lists users -> 200
+# @name SecurityFilterChain_MANAGER_lists_users_200
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+### SecurityFilterChain: WAITER lists recipe items -> 403
+# @name SecurityFilterChain_WAITER_lists_recipe_items_403
+GET {{baseUrl}}/api/recipe-items
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+
+### MANAGER creates table
+# @name MANAGER_creates_table
+POST {{baseUrl}}/api/tables
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "number": {{$randomInt}},
+  "seatsCount": 4
+}
+
+> {%
+  client.global.set("tableId", response.body.id);
+%}
+
+### MANAGER creates menu item
+# @name MANAGER_creates_menu_item
+POST {{baseUrl}}/api/menu-items
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Salad {{$timestamp}}",
+  "description": "Fresh salad",
+  "price": 7.5,
+  "active": true
+}
+
+> {%
+  client.global.set("menuItemId", response.body.id);
+%}
+
+### WAITER lists menu items
+# @name WAITER_lists_menu_items
+GET {{baseUrl}}/api/menu-items
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+
+### WAITER lists available tables
+# @name WAITER_lists_available_tables
+GET {{baseUrl}}/api/tables/available
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+
+### MANAGER updates menu item
+# @name MANAGER_updates_menu_item
+PUT {{baseUrl}}/api/menu-items/{{menuItemId}}
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Salad XL {{$timestamp}}",
+  "description": "Big salad",
+  "price": 9.0,
+  "active": true
+}
+
+### WAITER creates order
+# @name WAITER_creates_order
+POST {{baseUrl}}/api/orders
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "tableId": {{tableId}},
+  "items": [
+    {
+      "menuItemId": {{menuItemId}},
+      "quantity": 1
+    }
+  ]
+}
+
+> {%
+  client.global.set("orderId", response.body.id);
+%}
+
+### CHEF views preparing items
+# @name CHEF_views_preparing_items
+GET {{baseUrl}}/api/order-items/preparing
+Authorization: Bearer {{chefToken}}
+Accept: application/json
+
+### WAITER views open orders
+# @name WAITER_views_open_orders
+GET {{baseUrl}}/api/orders/open
+Authorization: Bearer {{waiterToken}}
+Accept: application/json
+
+### MANAGER deletes product
+# @name MANAGER_deletes_product
+DELETE {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+### MANAGER deletes menu item
+# @name MANAGER_deletes_menu_item
+DELETE {{baseUrl}}/api/menu-items/{{menuItemId}}
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+

@@ -4,6 +4,7 @@ import com.rms.restaurant_management_system.common.exception.BusinessConflictExc
 import com.rms.restaurant_management_system.common.exception.ResourceNotFoundException;
 import com.rms.restaurant_management_system.product.dto.ProductCreateRequest;
 import com.rms.restaurant_management_system.product.dto.ProductUpdateRequest;
+import com.rms.restaurant_management_system.product.mapper.ProductMapper;
 import com.rms.restaurant_management_system.product.model.Product;
 import com.rms.restaurant_management_system.product.repo.ProductRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
 
     @Transactional(readOnly = true)
     public List<Product> getAll() {
@@ -34,12 +36,7 @@ public class ProductService {
             throw new BusinessConflictException("Product name already exists");
         }
 
-        Product product = Product.builder()
-                .name(request.name())
-                .unit(request.unit())
-                .stockQuantity(request.stockQuantity())
-                .build();
-        return productRepository.save(product);
+        return productRepository.save(productMapper.toEntity(request));
     }
 
     @Transactional
@@ -51,9 +48,7 @@ public class ProductService {
                     throw new BusinessConflictException("Product name already exists");
                 });
 
-        product.setName(request.name());
-        product.setUnit(request.unit());
-        product.setStockQuantity(request.stockQuantity());
+        productMapper.updateEntity(request, product);
         return productRepository.save(product);
     }
 

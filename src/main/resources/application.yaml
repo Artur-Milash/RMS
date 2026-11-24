@@ -17,6 +17,28 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-name: Keycloak
+            client-id: ${KEYCLOAK_CLIENT_ID:restaurant-app}
+            client-secret: ${KEYCLOAK_CLIENT_SECRET:restaurant-app-secret}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            user-name-attribute: preferred_username
+            authorization-uri: ${KEYCLOAK_AUTHORIZATION_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/auth}
+            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/token}
+            user-info-uri: ${KEYCLOAK_USER_INFO_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/userinfo}
+            jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/certs}
+
+app:
+  keycloak:
+    logout-uri: ${KEYCLOAK_LOGOUT_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/logout}
+
 security:
   jwt:
     secret: ${JWT_SECRET:S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}
