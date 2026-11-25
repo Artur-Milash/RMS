@@ -182,6 +182,7 @@ class RecipeItemServiceTest {
 
         assertSame(product, result.getProduct());
         assertEquals(0, new BigDecimal("4").compareTo(result.getRequiredQuantity()));
+        verify(recipeItemRepository).save(existing);
     }
 
     @Test

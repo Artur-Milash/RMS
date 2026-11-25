@@ -198,6 +198,7 @@ class UserServiceTest {
         userService.update(1L, new UserCreateRequest("New Name", "same", null, UserRole.CHEF));
 
         verify(userRepository, never()).existsByLogin(any());
+        verify(userRepository).save(existing);
         assertEquals(UserRole.CHEF, existing.getRole());
     }
 
@@ -211,6 +212,7 @@ class UserServiceTest {
 
         assertEquals("old-hash", existing.getPasswordHash());
         verify(passwordEncoder, never()).encode(any());
+        verify(userRepository).save(existing);
     }
 
     @ParameterizedTest
@@ -224,6 +226,7 @@ class UserServiceTest {
 
         assertEquals("old-hash", existing.getPasswordHash());
         verify(passwordEncoder, never()).encode(any());
+        verify(userRepository).save(existing);
     }
 
     @Test

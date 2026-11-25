@@ -105,6 +105,9 @@ class BillServiceTest {
         Bill result = billService.createBill(1L);
 
         assertEquals(0, BigDecimal.ZERO.compareTo(result.getTotalAmount()));
+        ArgumentCaptor<Bill> captor = ArgumentCaptor.forClass(Bill.class);
+        verify(billRepository).save(captor.capture());
+        assertEquals(0, BigDecimal.ZERO.compareTo(captor.getValue().getTotalAmount()));
     }
 
     @Test
@@ -161,6 +164,11 @@ class BillServiceTest {
         assertEquals(PaymentMethod.CARD, result.getPaymentMethod());
         assertEquals(OrderStatus.CLOSED, order.getStatus());
         assertNotNull(result.getPaymentTime());
+        ArgumentCaptor<Bill> captor = ArgumentCaptor.forClass(Bill.class);
+        verify(billRepository).save(captor.capture());
+        assertSame(order, captor.getValue().getOrder());
+        assertEquals(BillStatus.PAID, captor.getValue().getStatus());
+        assertEquals(0, new BigDecimal("20.00").compareTo(captor.getValue().getTotalAmount()));
     }
 
     @Test

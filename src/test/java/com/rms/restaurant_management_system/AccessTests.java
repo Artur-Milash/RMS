@@ -42,6 +42,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(SecurityConfig.class)
 class AccessTests {
 
+    private static final Instant TOKEN_ISSUED_AT = Instant.parse("2025-01-01T00:00:00Z");
+    private static final Instant TOKEN_EXPIRES_AT = Instant.parse("2100-01-01T00:00:00Z");
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -143,11 +146,10 @@ class AccessTests {
     }
 
     private String token(String role) {
-        Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("test")
-                .issuedAt(now)
-                .expiresAt(now.plusSeconds(600))
+                .issuedAt(TOKEN_ISSUED_AT)
+                .expiresAt(TOKEN_EXPIRES_AT)
                 .subject("tester")
                 .claim("userId", 1L)
                 .claim("roles", List.of("ROLE_" + role))

@@ -199,6 +199,7 @@ class OrderServiceTest {
         Order result = orderService.createOrder(1L, 2L, List.of());
 
         assertEquals(OrderStatus.OPEN, result.getStatus());
+        verify(orderRepository).save(result);
         verify(orderItemService, never()).addItem(anyLong(), anyLong(), anyInt());
     }
 
@@ -229,6 +230,13 @@ class OrderServiceTest {
                 assertThrows(InsufficientStockException.class, () -> orderService.createOrder(1L, 2L, items));
 
         assertEquals("Not enough product: Flour", exception.getMessage());
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(captor.capture());
+        assertEquals(7L, captor.getValue().getId());
+        assertEquals(1L, captor.getValue().getTable().getId());
+        assertEquals(2L, captor.getValue().getWaiter().getId());
+        assertEquals(OrderStatus.OPEN, captor.getValue().getStatus());
+        verify(orderItemService).addItem(7L, 10L, 2);
     }
 
     @Test

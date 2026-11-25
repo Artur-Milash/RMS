@@ -12,4 +12,4 @@ Run: `docker compose up --build`
 
 Local run: start `postgres` and `keycloak` with docker compose, then `gradle bootRun`.
 
-Tests: `./gradlew test`
+Tests: `.\gradlew.bat test --console=plain`

@@ -113,6 +113,7 @@ class OrderItemServiceTest {
         OrderItem result = orderItemService.addItem(1L, 2L, 1);
 
         assertEquals(OrderItemStatus.PREPARING, result.getStatus());
+        verify(orderItemRepository).save(result);
         verify(productRepository, never()).save(any());
     }
 
@@ -128,6 +129,7 @@ class OrderItemServiceTest {
 
         assertEquals(0, BigDecimal.ZERO.compareTo(flour.getStockQuantity()));
         verify(productRepository).save(flour);
+        verify(orderItemRepository).save(any(OrderItem.class));
     }
 
     @ParameterizedTest
