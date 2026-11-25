@@ -1,0 +1,114 @@
+$kind: collection
+description: ""
+variables:
+  - key: baseUrl
+    value: http://localhost:8080
+    disabled: false
+    secret: false
+  - key: managerToken
+    value: ""
+    disabled: false
+    secret: false
+  - key: waiterToken
+    value: ""
+    disabled: false
+    secret: false
+  - key: chefToken
+    value: ""
+    disabled: false
+    secret: false
+  - key: managerId
+    value: ""
+    disabled: false
+    secret: false
+  - key: waiterId
+    value: ""
+    disabled: false
+    secret: false
+  - key: chefId
+    value: ""
+    disabled: false
+    secret: false
+  - key: userId
+    value: ""
+    disabled: false
+    secret: false
+  - key: productId
+    value: ""
+    disabled: false
+    secret: false
+  - key: tableId
+    value: ""
+    disabled: false
+    secret: false
+  - key: tableNumber
+    value: ""
+    disabled: false
+    secret: false
+  - key: menuItemId
+    value: ""
+    disabled: false
+    secret: false
+  - key: flowProductId
+    value: ""
+    disabled: false
+    secret: false
+  - key: flowTableId
+    value: ""
+    disabled: false
+    secret: false
+  - key: flowTableNumber
+    value: ""
+    disabled: false
+    secret: false
+  - key: flowMenuItemId
+    value: ""
+    disabled: false
+    secret: false
+  - key: recipeItemId
+    value: ""
+    disabled: false
+    secret: false
+  - key: reservationId
+    value: ""
+    disabled: false
+    secret: false
+  - key: cancelReservationId
+    value: ""
+    disabled: false
+    secret: false
+  - key: futureTime
+    value: ""
+    disabled: false
+    secret: false
+  - key: orderId
+    value: ""
+    disabled: false
+    secret: false
+  - key: orderItemId
+    value: ""
+    disabled: false
+    secret: false
+  - key: cancelOrderId
+    value: ""
+    disabled: false
+    secret: false
+  - key: closeOrderId
+    value: ""
+    disabled: false
+    secret: false
+  - key: billId
+    value: ""
+    disabled: false
+    secret: false
+  - key: newLogin
+    value: ""
+    disabled: false
+    secret: false
+  - key: crudLogin
+    value: ""
+    disabled: false
+    secret: false
+  - key: bearer_token_0tpm
+    secret: true
+    disabled: false

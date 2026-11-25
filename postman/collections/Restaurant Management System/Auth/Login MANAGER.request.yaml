@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "login": "admin",
+      "password": "admin123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const j = pm.response.json();
+      pm.expect(j.accessToken).to.be.a('string');
+      pm.expect(j.role).to.eql('MANAGER');
+      pm.collectionVariables.set('managerToken', j.accessToken);
+      pm.collectionVariables.set('managerId', j.userId);
+    language: text/javascript
+order: 1000

@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/menu-items"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "name": "Salad {{$timestamp}}",
+      "description": "Fresh salad",
+      "price": 7.5,
+      "active": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('menuItemId', pm.response.json().id);
+    language: text/javascript
+order: 1000

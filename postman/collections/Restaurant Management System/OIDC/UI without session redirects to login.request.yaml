@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 302', function () { pm.response.to.have.status(302); });
+      pm.expect(pm.response.headers.get('Location')).to.include('/oauth2/authorization/keycloak');
+    language: text/javascript
+settings:
+  followRedirects: false
+order: 2000

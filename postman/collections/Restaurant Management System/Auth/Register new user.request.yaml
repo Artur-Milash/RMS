@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "fullName": "Test User",
+      "login": "{{newLogin}}",
+      "password": "secret123"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('newLogin', 'user' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.expect(pm.response.json().accessToken).to.be.a('string');
+    language: text/javascript
+order: 6000

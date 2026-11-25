@@ -1,0 +1,12 @@
+$kind: http-request
+name: Malformed bearer on /api/me 401
+url: "{{baseUrl}}/api/me"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer abc
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 401', function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 3000

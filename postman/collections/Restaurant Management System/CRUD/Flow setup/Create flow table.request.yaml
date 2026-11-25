@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/tables"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "number": {{flowTableNumber}},
+      "seatsCount": 4
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('flowTableNumber', String(Math.floor(Math.random() * 8000) + 1000));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('flowTableId', pm.response.json().id);
+    language: text/javascript
+order: 2000

@@ -2,7 +2,7 @@
 
 Run: `docker compose up --build`
 
-- UI (OIDC via Keycloak): http://localhost:8080 (users: admin/admin123 MANAGER, waiter/waiter123 WAITER, chef/chef123 CHEF)
+- UI (OIDC via Keycloak): http://localhost:8080 (users: admin/admin MANAGER, waiter/waiter WAITER, chefff/chefff CHEF)
 - Keycloak: http://localhost:8081 (admin/admin)
 - API (JWT): `POST /api/auth/login`, then `Authorization: Bearer <token>`
 - Swagger: http://localhost:8080/swagger-ui.html

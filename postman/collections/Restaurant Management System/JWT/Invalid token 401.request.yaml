@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: "{{bearer_token_0tpm}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 401', function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 2000

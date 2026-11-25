@@ -2,6 +2,7 @@ package com.rms.restaurant_management_system.order.order_item.controller;
 
 import com.rms.restaurant_management_system.order.order_item.dto.OrderItemCreateRequest;
 import com.rms.restaurant_management_system.order.order_item.dto.OrderItemResponse;
+import com.rms.restaurant_management_system.order.order_item.model.OrderItem;
 import com.rms.restaurant_management_system.order.order_item.service.OrderItemService;
 import com.rms.restaurant_management_system.order.order_item.mapper.OrderItemMapper;
 import jakarta.validation.Valid;

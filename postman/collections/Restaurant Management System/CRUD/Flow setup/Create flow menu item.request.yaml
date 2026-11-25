@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/menu-items"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "name": "Pizza {{$timestamp}}",
+      "description": "Pizza",
+      "price": 12.0,
+      "active": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('flowMenuItemId', pm.response.json().id);
+    language: text/javascript
+order: 3000

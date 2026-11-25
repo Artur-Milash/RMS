@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/me"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{chefToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      pm.expect(pm.response.json().roles).to.include('CHEF');
+    language: text/javascript
+order: 10000

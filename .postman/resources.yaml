@@ -1,0 +1,10 @@
+# Use this workspace to collaborate
+workspace:
+  id: f1f91e88-2835-4e0a-8321-2ace004d6eb1
+
+localResources:
+  collections: []
+
+cloudResources:
+  collections:
+    ../postman/collections/Restaurant Management System: 2e4582b1-9132-4e79-b525-04d359286c5c

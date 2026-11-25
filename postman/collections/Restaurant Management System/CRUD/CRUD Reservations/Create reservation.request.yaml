@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{waiterToken}}
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{flowTableId}},
+      "customerName": "John Doe",
+      "customerPhone": "+380501234567",
+      "reservationTime": "{{futureTime}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('futureTime', new Date(Date.now() + 86400000).toISOString().slice(0, 19));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('reservationId', pm.response.json().id);
+    language: text/javascript
+order: 1000

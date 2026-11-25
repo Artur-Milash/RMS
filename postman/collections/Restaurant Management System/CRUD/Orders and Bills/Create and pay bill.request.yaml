@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bills"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{waiterToken}}
+body:
+  type: json
+  content: |-
+    {
+      "orderId": {{orderId}},
+      "paymentMethod": "CARD"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.expect(pm.response.json().status).to.eql('PAID');
+      pm.collectionVariables.set('billId', pm.response.json().id);
+    language: text/javascript
+order: 11000

@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/oauth2/authorization/keycloak"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 302', function () { pm.response.to.have.status(302); });
+      pm.expect(pm.response.headers.get('Location')).to.include('/protocol/openid-connect/auth');
+    language: text/javascript
+settings:
+  followRedirects: false
+order: 1000
