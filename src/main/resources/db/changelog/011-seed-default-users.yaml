@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-seed-default-users
+      author: milash
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS pgcrypto
+
+        - sql:
+            sql: |
+              INSERT INTO users (full_name, login, password_hash, role, is_active) VALUES
+                ('Default Admin',  'admin',  crypt('admin',  gen_salt('bf', 10)), 'MANAGER', TRUE),
+                ('Default Waiter', 'waiter', crypt('waiter', gen_salt('bf', 10)), 'WAITER',  TRUE),
+                ('Default Chef',   'cheff',  crypt('cheff',  gen_salt('bf', 10)), 'CHEF',    TRUE)
+              ON CONFLICT (login) DO NOTHING
+      rollback:
+        - sql:
+            sql: DELETE FROM users WHERE login IN ('admin', 'waiter', 'cheff')

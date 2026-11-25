@@ -57,5 +57,16 @@ services:
       keycloak:
         condition: service_started
 
+  client:
+    build: ./client
+    container_name: restaurant-client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      API_URL: http://app:8080
+    depends_on:
+      - app
+
 volumes:
   restaurant_postgres_data:

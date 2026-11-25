@@ -69,7 +69,7 @@ class AuthControllerTests {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"login":"admin","password":"admin123"}
+                                {"login":"admin","password":"admin"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").value("access-token"))

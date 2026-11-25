@@ -2,10 +2,14 @@
 
 Run: `docker compose up --build`
 
-- UI (OIDC via Keycloak): http://localhost:8080 (users: admin/admin MANAGER, waiter/waiter WAITER, chefff/chefff CHEF)
-- Keycloak: http://localhost:8081 (admin/admin)
-- API (JWT): `POST /api/auth/login`, then `Authorization: Bearer <token>`
+- Restaurant client (OIDC login via Keycloak): http://localhost:3000
+- Test users: `admin/admin` (MANAGER), `waiter/waiter` (WAITER), `cheff/cheff` (CHEF)
+- New accounts can be registered from the client and receive the WAITER role.
+- Keycloak administration: http://localhost:8081 (admin/admin)
+- API (JWT): http://localhost:8080 (`POST /api/auth/login`, then `Authorization: Bearer <token>`)
 - Swagger: http://localhost:8080/swagger-ui.html
 - Requests: `requests.http` or `restaurant-management-system.postman_collection.json`
 
 Local run: start `postgres` and `keycloak` with docker compose, then `gradle bootRun`.
+
+Tests: `./gradlew test`

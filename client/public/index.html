@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>Table & Thyme | Restaurant Management</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Table and Thyme home">
+      <span class="brand-mark" aria-hidden="true">T</span>
+      <span>Table <em>&amp;</em> Thyme</span>
+    </a>
+    <div class="topbar-user">
+      <span id="who"></span>
+      <button id="logout" class="button button-outline" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth-screen" class="welcome-layout">
+      <div class="welcome-copy">
+        <p class="eyebrow">YOUR RESTAURANT, IN SYNC</p>
+        <h1>Good service starts<br>behind the scenes.</h1>
+        <p class="welcome-description">One calm place to coordinate the floor, kitchen, menu, and team.</p>
+        <div class="auth-actions">
+          <button id="signin" class="button button-primary">Sign in</button>
+          <button id="register" class="button button-secondary">Create an account</button>
+        </div>
+        <p class="secure-note"><span aria-hidden="true">●</span> Secure sign-in powered by Keycloak</p>
+      </div>
+      <aside class="welcome-card" aria-label="Restaurant team workspace">
+        <div class="card-topline"><span>LIVE SERVICE</span><span class="status-dot">●</span></div>
+        <div class="welcome-stat"><strong>Every role.</strong><span>One shared service.</span></div>
+        <div class="role-preview">
+          <div><span class="role-icon">01</span><span><b>Front of house</b><small>Tables &amp; orders</small></span><i>Ready</i></div>
+          <div><span class="role-icon">02</span><span><b>The kitchen</b><small>Preparation &amp; plates</small></span><i>Ready</i></div>
+          <div><span class="role-icon">03</span><span><b>Management</b><small>Menu &amp; service</small></span><i>Ready</i></div>
+        </div>
+        <p class="card-caption">A smoother shift, from the first seating to close.</p>
+      </aside>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">SERVICE WORKSPACE</p>
+          <h1>Your shift, at a glance.</h1>
+        </div>
+        <span class="workspace-badge"><span class="status-dot">●</span> Connected</span>
+      </div>
+      <nav id="tabs" aria-label="Workspace sections"></nav>
+      <div id="message" role="status" aria-live="polite"></div>
+      <section id="content" aria-live="polite"></section>
+    </section>
+
+    <div id="auth-message" role="alert" hidden></div>
+  </main>
+
+  <footer><span>Table &amp; Thyme</span><span>Restaurant operations, thoughtfully connected.</span></footer>
+  <script src="/config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

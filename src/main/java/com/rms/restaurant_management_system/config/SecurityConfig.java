@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -29,11 +31,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
@@ -48,11 +52,19 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
+
+    private static final String ROLE_PREFIX = "ROLE_";
+    private static final Set<String> KNOWN_ROLES = Arrays.stream(UserRole.values())
+            .map(Enum::name)
+            .collect(Collectors.toUnmodifiableSet());
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -65,7 +77,7 @@ public class SecurityConfig {
                 .map(user -> User.withUsername(user.getLogin())
                         .password(user.getPasswordHash())
                         .disabled(!user.isActive())
-                        .authorities("ROLE_" + user.getRole().name())
+                        .authorities(ROLE_PREFIX + user.getRole().name())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Invalid login or password"));
     }
@@ -104,20 +116,31 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-        return NimbusJwtDecoder.withSecretKey(jwtSecretKey)
+    public JwtDecoder jwtDecoder(
+            SecretKey jwtSecretKey,
+            @Value("${spring.security.oauth2.client.provider.keycloak.jwk-set-uri}") String keycloakJwkSetUri) {
+        NimbusJwtDecoder local = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
+        NimbusJwtDecoder keycloak = NimbusJwtDecoder.withJwkSetUri(keycloakJwkSetUri).build();
+        return token -> {
+            try {
+                return local.decode(token);
+            } catch (JwtException exception) {
+                return keycloak.decode(token);
+            }
+        };
     }
 
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(jwt -> jwt.getClaimAsStringList("roles")
-                .stream()
-            .<GrantedAuthority>map(SimpleGrantedAuthority::new)
-                .toList());
-        return converter;
+    public Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter() {
+        return jwt -> {
+            List<String> roles = jwt.getClaimAsStringList("roles");
+            List<GrantedAuthority> authorities = roles == null ? List.of() : toAuthorities(roles);
+            // Keycloak tokens carry the login in preferred_username (sub is a UUID)
+            String login = jwt.getClaimAsString("preferred_username");
+            return new JwtAuthenticationToken(jwt, authorities, login != null ? login : jwt.getSubject());
+        };
     }
 
     @Bean
@@ -127,12 +150,7 @@ public class SecurityConfig {
             for (GrantedAuthority authority : authorities) {
                 if (authority instanceof OidcUserAuthority oidcAuthority
                         && oidcAuthority.getAttributes().get("roles") instanceof Collection<?> roles) {
-                    for (Object role : roles) {
-                        String name = String.valueOf(role).toUpperCase();
-                        if (Arrays.stream(UserRole.values()).anyMatch(known -> known.name().equals(name))) {
-                            mapped.add(new SimpleGrantedAuthority("ROLE_" + name));
-                        }
-                    }
+                    mapped.addAll(toAuthorities(roles));
                 }
             }
             return mapped;
@@ -143,7 +161,7 @@ public class SecurityConfig {
     @Order(1)
     public SecurityFilterChain apiJwtFilterChain(
             HttpSecurity http,
-            JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+            Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter) throws Exception {
         return http
                 .securityMatcher(request -> hasBearerToken(request) || request.getRequestURI().startsWith("/api/auth/"))
                 .csrf(AbstractHttpConfigurer::disable)
@@ -182,6 +200,19 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo.userAuthoritiesMapper(keycloakAuthoritiesMapper)))
                 .logout(logout -> logout.logoutSuccessHandler(keycloakLogoutHandler(keycloakLogoutUri)))
                 .build();
+    }
+
+    private static List<GrantedAuthority> toAuthorities(Collection<?> roles) {
+        return roles.stream()
+                .map(role -> normalizeRole(String.valueOf(role)))
+                .filter(KNOWN_ROLES::contains)
+                .<GrantedAuthority>map(role -> new SimpleGrantedAuthority(ROLE_PREFIX + role))
+                .toList();
+    }
+
+    private static String normalizeRole(String role) {
+        String upper = role.toUpperCase(Locale.ROOT);
+        return upper.startsWith(ROLE_PREFIX) ? upper.substring(ROLE_PREFIX.length()) : upper;
     }
 
     private static boolean hasBearerToken(HttpServletRequest request) {
