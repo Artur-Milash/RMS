@@ -1,6 +1,6 @@
 package com.rms.restaurant_management_system.auth.dto;
 
-import com.rms.restaurant_management_system.validation.ValidLogin;
+import com.rms.restaurant_management_system.annotation.ValidLogin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 

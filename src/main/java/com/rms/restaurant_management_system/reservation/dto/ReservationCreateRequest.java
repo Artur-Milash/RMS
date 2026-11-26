@@ -1,6 +1,6 @@
 package com.rms.restaurant_management_system.reservation.dto;
 
-import com.rms.restaurant_management_system.validation.ValidReservationSchedule;
+import com.rms.restaurant_management_system.annotation.ValidReservationSchedule;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

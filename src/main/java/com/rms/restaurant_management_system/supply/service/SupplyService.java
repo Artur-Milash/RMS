@@ -1,4 +1,6 @@
 package com.rms.restaurant_management_system.supply.service;
+import com.rms.restaurant_management_system.annotation.SupplyQuantityGuard;
+import com.rms.restaurant_management_system.annotation.TimedOperation;
 import com.rms.restaurant_management_system.common.exception.ForbiddenOperationException;
 import com.rms.restaurant_management_system.common.exception.InvalidQuantityException;
 import com.rms.restaurant_management_system.common.exception.ResourceNotFoundException;
@@ -41,6 +43,8 @@ public class SupplyService {
         }
 
     @Transactional
+    @TimedOperation
+    @SupplyQuantityGuard
     public Supply addSupply(
             Long productId,
             Long userId,

@@ -1,4 +1,4 @@
-package com.rms.restaurant_management_system.validation;
+package com.rms.restaurant_management_system.annotation;
 
 import com.rms.restaurant_management_system.reservation.dto.ReservationCreateRequest;
 import com.rms.restaurant_management_system.reservation.dto.ReservationUpdateRequest;

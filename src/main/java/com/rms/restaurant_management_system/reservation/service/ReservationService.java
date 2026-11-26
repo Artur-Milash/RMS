@@ -1,5 +1,6 @@
 package com.rms.restaurant_management_system.reservation.service;
 
+import com.rms.restaurant_management_system.annotation.ReservationMutationAudit;
 import com.rms.restaurant_management_system.common.exception.BusinessConflictException;
 import com.rms.restaurant_management_system.common.exception.InvalidStateException;
 import com.rms.restaurant_management_system.common.exception.ResourceNotFoundException;
@@ -95,6 +96,7 @@ public class ReservationService {
     }
 
     @Transactional
+    @ReservationMutationAudit
     public void cancelReservation(Long id) {
         Reservation reservation = getReservation(id);
 
@@ -106,6 +108,7 @@ public class ReservationService {
     }
 
     @Transactional
+    @ReservationMutationAudit
     public void completeReservation(Long id) {
         Reservation reservation = getReservation(id);
 
@@ -114,5 +117,9 @@ public class ReservationService {
         }
 
         reservation.setStatus(ReservationStatus.COMPLETED);
+    }
+
+    public void cancelReservationFromInside(Long id) {
+        cancelReservation(id);
     }
 }
