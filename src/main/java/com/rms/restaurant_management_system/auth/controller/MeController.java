@@ -1,5 +1,6 @@
 package com.rms.restaurant_management_system.auth.controller;
 
+import com.rms.restaurant_management_system.annotation.CurrentUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,5 +28,11 @@ public class MeController {
                 ? "JWT"
                 : "OIDC";
         return new MeResponse(authentication.getName(), roles, authType);
+    }
+
+    @GetMapping("/context")
+    public MeResponse context(@CurrentUser String login, Authentication authentication) {
+        MeResponse response = me(authentication);
+        return new MeResponse(login, response.roles(), response.authType());
     }
 }

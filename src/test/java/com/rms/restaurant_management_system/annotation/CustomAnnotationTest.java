@@ -19,6 +19,14 @@ class CustomAnnotationTest {
         assertRuntimeMethodAnnotation(ReservationMutationAudit.class);
     }
 
+    @Test
+    void currentUserAnnotation_usesRuntimeRetentionAndParameterTarget() {
+        Retention retention = CurrentUser.class.getAnnotation(Retention.class);
+        Target target = CurrentUser.class.getAnnotation(Target.class);
+        assertEquals(RetentionPolicy.RUNTIME, retention.value());
+        assertArrayEquals(new ElementType[]{ElementType.PARAMETER}, target.value());
+    }
+
     private void assertRuntimeMethodAnnotation(Class<?> annotationType) {
         Retention retention = annotationType.getAnnotation(Retention.class);
         Target target = annotationType.getAnnotation(Target.class);

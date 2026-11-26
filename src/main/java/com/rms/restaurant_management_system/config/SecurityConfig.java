@@ -137,7 +137,7 @@ public class SecurityConfig {
         return jwt -> {
             List<String> roles = jwt.getClaimAsStringList("roles");
             List<GrantedAuthority> authorities = roles == null ? List.of() : toAuthorities(roles);
-            // Keycloak tokens carry the login in preferred_username (sub is a UUID)
+
             String login = jwt.getClaimAsString("preferred_username");
             return new JwtAuthenticationToken(jwt, authorities, login != null ? login : jwt.getSubject());
         };
