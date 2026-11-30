@@ -22,6 +22,25 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+    overwrite-existing-jobs: true
+    properties:
+      org.quartz.scheduler:
+        instanceId: AUTO
+        instanceName: RestaurantScheduler
+      org.quartz.jobStore:
+        isClustered: true
+        clusterCheckinInterval: 20000
+        class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+        driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+        tablePrefix: QRTZ_
+        useProperties: false
+      org.quartz.threadPool:
+        threadCount: 5
+
   security:
     oauth2:
       client:
@@ -44,6 +63,8 @@ spring:
 app:
   keycloak:
     logout-uri: ${KEYCLOAK_LOGOUT_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/logout}
+  scheduling:
+    timezone: ${APP_SCHEDULING_TIMEZONE:Europe/Kyiv}
 
 security:
   jwt:

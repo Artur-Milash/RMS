@@ -24,4 +24,9 @@ public interface ReservationRepository
             LocalDateTime from,
             LocalDateTime to
     );
+
+    List<Reservation> findByStatusAndReservationTimeBefore(
+            ReservationStatus status,
+            LocalDateTime reservationTime
+    );
 }

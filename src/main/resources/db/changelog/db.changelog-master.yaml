@@ -31,3 +31,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/011-seed-default-users.yaml
+
+  - include:
+      file: db/changelog/012-create-quartz-tables.yaml
