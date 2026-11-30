@@ -10,7 +10,9 @@ import com.rms.restaurant_management_system.reservation.model.ReservationStatus;
 import com.rms.restaurant_management_system.reservation.repo.ReservationRepository;
 import com.rms.restaurant_management_system.restaurant_table.model.RestaurantTable;
 import com.rms.restaurant_management_system.restaurant_table.repo.TableRepository;
+import com.rms.restaurant_management_system.sideeffect.event.ReservationConfirmationRequested;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final TableRepository tableRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public List<Reservation> getAll() {
@@ -49,6 +52,7 @@ public class ReservationService {
         boolean alreadyReserved = reservations.stream()
                 .anyMatch(reservation ->
                         reservation.getStatus() == ReservationStatus.PENDING
+                                || reservation.getStatus() == ReservationStatus.CONFIRMED
                 );
 
         if (alreadyReserved) {
@@ -100,7 +104,8 @@ public class ReservationService {
     public void cancelReservation(Long id) {
         Reservation reservation = getReservation(id);
 
-        if (reservation.getStatus() != ReservationStatus.PENDING) {
+        if (reservation.getStatus() != ReservationStatus.PENDING
+                && reservation.getStatus() != ReservationStatus.CONFIRMED) {
             throw new InvalidStateException("Reservation cannot be cancelled");
         }
 
@@ -109,11 +114,30 @@ public class ReservationService {
 
     @Transactional
     @ReservationMutationAudit
-    public void completeReservation(Long id) {
+    public void confirmReservation(Long id) {
         Reservation reservation = getReservation(id);
 
         if (reservation.getStatus() != ReservationStatus.PENDING) {
-            throw new InvalidStateException("Reservation cannot be completed");
+            throw new InvalidStateException("Reservation cannot be confirmed");
+        }
+
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        eventPublisher.publishEvent(new ReservationConfirmationRequested(
+                reservation.getId(),
+                reservation.getCustomerName(),
+                reservation.getCustomerPhone(),
+                reservation.getReservationTime(),
+                reservation.getTable().getNumber()
+        ));
+    }
+
+    @Transactional
+    @ReservationMutationAudit
+    public void completeReservation(Long id) {
+        Reservation reservation = getReservation(id);
+
+        if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+            throw new InvalidStateException("Only confirmed reservations can be completed");
         }
 
         reservation.setStatus(ReservationStatus.COMPLETED);

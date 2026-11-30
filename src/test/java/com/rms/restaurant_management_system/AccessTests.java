@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -158,9 +159,27 @@ class AccessTests {
         return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
+    private String keycloakToken(String role) {
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("test")
+                .issuedAt(TOKEN_ISSUED_AT)
+                .expiresAt(TOKEN_EXPIRES_AT)
+                .subject("tester")
+                .claim("realm_access", Map.of("roles", List.of(role)))
+                .build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
     @Test
     void bearerTokenWithChefRoleCanReadProducts() throws Exception {
         mockMvc.perform(get("/api/products").header("Authorization", "Bearer " + token("CHEF")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void keycloakBearerTokenWithWaiterRealmRoleCanReadMenuItems() throws Exception {
+        mockMvc.perform(get("/api/menu-items").header("Authorization", "Bearer " + keycloakToken("WAITER")))
                 .andExpect(status().isOk());
     }
 

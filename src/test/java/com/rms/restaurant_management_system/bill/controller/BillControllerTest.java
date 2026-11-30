@@ -5,12 +5,15 @@ import com.rms.restaurant_management_system.bill.mapper.BillMapper;
 import com.rms.restaurant_management_system.bill.model.Bill;
 import com.rms.restaurant_management_system.bill.model.PaymentMethod;
 import com.rms.restaurant_management_system.bill.service.BillService;
+import com.rms.restaurant_management_system.sideeffect.service.ReceiptPdfService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +28,9 @@ class BillControllerTest {
 
     @Mock
     private BillMapper billMapper;
+
+    @Mock
+    private ReceiptPdfService receiptPdfService;
 
     @InjectMocks
     private BillController billController;
@@ -61,5 +67,16 @@ class BillControllerTest {
 
         verify(billService).payBill(7L, PaymentMethod.CARD);
         verify(billMapper).toResponse(null);
+    }
+
+    @Test
+    void getReceipt_returnsPdfAttachment() {
+        when(receiptPdfService.getReceipt(7L)).thenReturn(Path.of("receipt-7.pdf"));
+
+        var response = billController.getReceipt(7L);
+
+        assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
+        assertEquals("receipt-7.pdf", response.getBody().getFilename());
+        verify(receiptPdfService).getReceipt(7L);
     }
 }

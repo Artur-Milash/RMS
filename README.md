@@ -9,6 +9,7 @@ Run: `docker compose up --build`
 - API (JWT): http://localhost:8080 (`POST /api/auth/login`, then `Authorization: Bearer <token>`)
 - Swagger: http://localhost:8080/swagger-ui.html
 - Requests: `requests.http` or `restaurant-management-system.postman_collection.json`
+- `GET /api/orders` is paginated (`page=0`, `size=20` by default; maximum `size=50`).
 
 Local run: start `postgres` and `keycloak` with docker compose, then `gradle bootRun`.
 

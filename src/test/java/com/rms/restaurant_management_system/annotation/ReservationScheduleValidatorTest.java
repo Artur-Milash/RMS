@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,6 +50,23 @@ class ReservationScheduleValidatorTest {
         Set<ConstraintViolation<ReservationCreateRequest>> violations = validator.validate(request);
 
         assertFalse(violations.isEmpty());
+    }
+
+    @Test
+    void rejectsCurrentOrPastReservationTimeWithEnglishMessageRegardlessOfLocale() {
+        Locale originalLocale = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("uk"));
+        try {
+            ReservationCreateRequest request = validRequest(LocalDateTime.now().minusSeconds(1));
+
+            Set<ConstraintViolation<ReservationCreateRequest>> violations = validator.validate(request);
+
+            assertTrue(violations.stream().anyMatch(violation ->
+                    violation.getPropertyPath().toString().equals("reservationTime")
+                            && violation.getMessage().equals("must be in the future")));
+        } finally {
+            Locale.setDefault(originalLocale);
+        }
     }
 
     private ReservationCreateRequest validRequest(LocalDateTime reservationTime) {

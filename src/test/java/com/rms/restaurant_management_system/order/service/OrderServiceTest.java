@@ -12,6 +12,7 @@ import com.rms.restaurant_management_system.order.order_item.service.OrderItemSe
 import com.rms.restaurant_management_system.order.repo.OrderRepository;
 import com.rms.restaurant_management_system.restaurant_table.model.RestaurantTable;
 import com.rms.restaurant_management_system.restaurant_table.repo.TableRepository;
+import com.rms.restaurant_management_system.sideeffect.event.KitchenOrderNotificationRequested;
 import com.rms.restaurant_management_system.user.model.User;
 import com.rms.restaurant_management_system.user.model.UserRole;
 import com.rms.restaurant_management_system.user.repo.UserRepository;
@@ -21,6 +22,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,6 +59,9 @@ class OrderServiceTest {
     @Mock
     private OrderItemService orderItemService;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     @InjectMocks
     private OrderService orderService;
 
@@ -69,20 +78,24 @@ class OrderServiceTest {
     }
 
     @Test
-    void getAll_ordersExist_returnsAllOrders() {
+    void getAll_ordersExist_returnsRequestedPage() {
         List<Order> orders = List.of(order(1L, OrderStatus.OPEN), order(2L, OrderStatus.CLOSED));
-        when(orderRepository.findAll()).thenReturn(orders);
+        Pageable pageable = PageRequest.of(0, 20);
+        Page<Order> expectedPage = new PageImpl<>(orders, pageable, orders.size());
+        when(orderRepository.findAll(pageable)).thenReturn(expectedPage);
 
-        List<Order> result = orderService.getAll();
+        Page<Order> result = orderService.getAll(pageable);
 
-        assertEquals(orders, result);
+        assertEquals(orders, result.getContent());
+        assertEquals(2, result.getTotalElements());
     }
 
     @Test
-    void getAll_noOrders_returnsEmptyList() {
-        when(orderRepository.findAll()).thenReturn(List.of());
+    void getAll_noOrders_returnsEmptyPage() {
+        Pageable pageable = PageRequest.of(0, 20);
+        when(orderRepository.findAll(pageable)).thenReturn(Page.empty(pageable));
 
-        List<Order> result = orderService.getAll();
+        Page<Order> result = orderService.getAll(pageable);
 
         assertTrue(result.isEmpty());
     }
@@ -187,6 +200,7 @@ class OrderServiceTest {
         assertEquals(7L, result.getId());
         verify(orderItemService).addItem(7L, 10L, 2);
         verify(orderItemService).addItem(7L, 11L, 5);
+        verify(eventPublisher).publishEvent(any(KitchenOrderNotificationRequested.class));
     }
 
     @Test

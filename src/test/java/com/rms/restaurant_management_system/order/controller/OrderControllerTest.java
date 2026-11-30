@@ -12,6 +12,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -38,14 +42,17 @@ class OrderControllerTest {
     private OrderController orderController;
 
     @Test
-    void getAll_mapsEachOrderWithItsItems() {
+    void getAll_returnsOnePageAndMapsEachOrderWithItsItems() {
         Order order = Order.builder().id(3L).build();
-        when(orderService.getAll()).thenReturn(List.of(order));
+        var pageable = PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+        Page<Order> orders = new PageImpl<>(List.of(order), pageable, 1);
+        when(orderService.getAll(pageable)).thenReturn(orders);
         when(orderItemService.getOrderItems(3L)).thenReturn(List.of());
 
-        var response = orderController.getAll();
+        var response = orderController.getAll(pageable);
 
-        assertEquals(1, response.size());
+        assertEquals(1, response.getContent().size());
+        assertEquals(1, response.getTotalElements());
         verify(orderItemService).getOrderItems(3L);
         verify(orderMapper).toResponse(order, List.of());
     }

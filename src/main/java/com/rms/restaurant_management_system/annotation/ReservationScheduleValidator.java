@@ -33,6 +33,14 @@ public class ReservationScheduleValidator implements ConstraintValidator<ValidRe
         boolean validHour = hour >= 10 && hour <= 21;
         boolean validLastSlot = hour < 21 || minute <= 30;
 
-        return validMinute && validHour && validLastSlot;
+        if (validMinute && validHour && validLastSlot) {
+            return true;
+        }
+
+        context.disableDefaultConstraintViolation();
+        context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate())
+                .addPropertyNode("reservationTime")
+                .addConstraintViolation();
+        return false;
     }
 }

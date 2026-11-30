@@ -12,7 +12,9 @@ import com.rms.restaurant_management_system.order.model.OrderStatus;
 import com.rms.restaurant_management_system.order.order_item.model.OrderItem;
 import com.rms.restaurant_management_system.order.order_item.repo.OrderItemRepository;
 import com.rms.restaurant_management_system.order.repo.OrderRepository;
+import com.rms.restaurant_management_system.sideeffect.event.ReceiptPdfRequested;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,7 @@ public class BillService {
     private final BillRepository billRepository;
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
         @Transactional(readOnly = true)
         public List<Bill> getAll() {
@@ -93,6 +96,13 @@ public class BillService {
         Order order = bill.getOrder();
         order.setStatus(OrderStatus.CLOSED);
 
+        eventPublisher.publishEvent(new ReceiptPdfRequested(
+                bill.getId(),
+                order.getId(),
+                bill.getTotalAmount(),
+                paymentMethod,
+                bill.getPaymentTime()
+        ));
         return bill;
     }
 

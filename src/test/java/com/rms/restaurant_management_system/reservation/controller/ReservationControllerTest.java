@@ -92,6 +92,14 @@ class ReservationControllerTest {
     }
 
     @Test
+    void confirm_returnsNoContentAndDelegatesId() {
+        var response = reservationController.confirm(4L);
+
+        assertEquals(204, response.getStatusCode().value());
+        verify(reservationService).confirmReservation(4L);
+    }
+
+    @Test
     void cancel_returnsNoContentAndDelegatesId() {
         var response = reservationController.cancel(4L);
 

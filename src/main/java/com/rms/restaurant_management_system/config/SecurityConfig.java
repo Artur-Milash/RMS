@@ -52,8 +52,10 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -135,8 +137,7 @@ public class SecurityConfig {
     @Bean
     public Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter() {
         return jwt -> {
-            List<String> roles = jwt.getClaimAsStringList("roles");
-            List<GrantedAuthority> authorities = roles == null ? List.of() : toAuthorities(roles);
+            List<GrantedAuthority> authorities = toAuthorities(extractRoles(jwt.getClaims()));
 
             String login = jwt.getClaimAsString("preferred_username");
             return new JwtAuthenticationToken(jwt, authorities, login != null ? login : jwt.getSubject());
@@ -148,9 +149,8 @@ public class SecurityConfig {
         return authorities -> {
             Set<GrantedAuthority> mapped = new HashSet<>(authorities);
             for (GrantedAuthority authority : authorities) {
-                if (authority instanceof OidcUserAuthority oidcAuthority
-                        && oidcAuthority.getAttributes().get("roles") instanceof Collection<?> roles) {
-                    mapped.addAll(toAuthorities(roles));
+                if (authority instanceof OidcUserAuthority oidcAuthority) {
+                    mapped.addAll(toAuthorities(extractRoles(oidcAuthority.getAttributes())));
                 }
             }
             return mapped;
@@ -208,6 +208,25 @@ public class SecurityConfig {
                 .filter(KNOWN_ROLES::contains)
                 .<GrantedAuthority>map(role -> new SimpleGrantedAuthority(ROLE_PREFIX + role))
                 .toList();
+    }
+
+    private static Collection<?> extractRoles(Map<String, Object> claims) {
+        Set<Object> roles = new LinkedHashSet<>();
+        addRoles(claims.get("roles"), roles);
+
+        Object realmAccess = claims.get("realm_access");
+        if (realmAccess instanceof Map<?, ?> realmAccessClaims) {
+            addRoles(realmAccessClaims.get("roles"), roles);
+        }
+        return roles;
+    }
+
+    private static void addRoles(Object roleClaim, Set<Object> roles) {
+        if (roleClaim instanceof Collection<?> roleCollection) {
+            roles.addAll(roleCollection);
+        } else if (roleClaim instanceof String role) {
+            roles.add(role);
+        }
     }
 
     private static String normalizeRole(String role) {

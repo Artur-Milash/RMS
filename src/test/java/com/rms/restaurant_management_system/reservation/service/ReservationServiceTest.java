@@ -9,6 +9,8 @@ import com.rms.restaurant_management_system.reservation.model.ReservationStatus;
 import com.rms.restaurant_management_system.reservation.repo.ReservationRepository;
 import com.rms.restaurant_management_system.restaurant_table.model.RestaurantTable;
 import com.rms.restaurant_management_system.restaurant_table.repo.TableRepository;
+import com.rms.restaurant_management_system.sideeffect.event.ReservationConfirmationRequested;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -39,6 +41,9 @@ class ReservationServiceTest {
 
     @Mock
     private TableRepository tableRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private ReservationService reservationService;
@@ -89,6 +94,7 @@ class ReservationServiceTest {
         assertEquals(TIME, captor.getValue().getReservationTime());
         assertEquals(ReservationStatus.PENDING, captor.getValue().getStatus());
         assertSame(captor.getValue(), result);
+        verify(eventPublisher, never()).publishEvent(any(ReservationConfirmationRequested.class));
     }
 
     @Test
@@ -110,6 +116,19 @@ class ReservationServiceTest {
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table(1L)));
         when(reservationRepository.findByTableIdAndReservationTimeBetween(1L, TIME.minusHours(2), TIME.plusHours(2)))
                 .thenReturn(List.of(reservation(8L, ReservationStatus.PENDING)));
+
+        BusinessConflictException exception = assertThrows(BusinessConflictException.class,
+                () -> reservationService.createReservation(1L, "Ann", "123", TIME));
+
+        assertEquals("Table is already reserved", exception.getMessage());
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void createReservation_confirmedReservationInWindow_throwsBusinessConflictException() {
+        when(tableRepository.findById(1L)).thenReturn(Optional.of(table(1L)));
+        when(reservationRepository.findByTableIdAndReservationTimeBetween(1L, TIME.minusHours(2), TIME.plusHours(2)))
+                .thenReturn(List.of(reservation(8L, ReservationStatus.CONFIRMED)));
 
         BusinessConflictException exception = assertThrows(BusinessConflictException.class,
                 () -> reservationService.createReservation(1L, "Ann", "123", TIME));
@@ -265,13 +284,47 @@ class ReservationServiceTest {
     }
 
     @Test
-    void completeReservation_pendingReservation_setsStatusCompleted() {
+    void confirmReservation_pendingReservation_setsConfirmedAndPublishesConfirmation() {
         Reservation existing = reservation(1L, ReservationStatus.PENDING);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        reservationService.confirmReservation(1L);
+
+        assertEquals(ReservationStatus.CONFIRMED, existing.getStatus());
+        verify(eventPublisher).publishEvent(any(ReservationConfirmationRequested.class));
+    }
+
+    @Test
+    void confirmReservation_alreadyConfirmed_throwsInvalidStateException() {
+        Reservation existing = reservation(1L, ReservationStatus.CONFIRMED);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        InvalidStateException exception =
+                assertThrows(InvalidStateException.class, () -> reservationService.confirmReservation(1L));
+
+        assertEquals("Reservation cannot be confirmed", exception.getMessage());
+        verify(eventPublisher, never()).publishEvent(any(ReservationConfirmationRequested.class));
+    }
+
+    @Test
+    void completeReservation_confirmedReservation_setsStatusCompleted() {
+        Reservation existing = reservation(1L, ReservationStatus.CONFIRMED);
         when(reservationRepository.findById(1L)).thenReturn(Optional.of(existing));
 
         reservationService.completeReservation(1L);
 
         assertEquals(ReservationStatus.COMPLETED, existing.getStatus());
+    }
+
+    @Test
+    void completeReservation_pendingReservation_throwsInvalidStateException() {
+        Reservation existing = reservation(1L, ReservationStatus.PENDING);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        InvalidStateException exception =
+                assertThrows(InvalidStateException.class, () -> reservationService.completeReservation(1L));
+
+        assertEquals("Only confirmed reservations can be completed", exception.getMessage());
     }
 
     @Test
@@ -282,7 +335,7 @@ class ReservationServiceTest {
         InvalidStateException exception =
                 assertThrows(InvalidStateException.class, () -> reservationService.completeReservation(1L));
 
-        assertEquals("Reservation cannot be completed", exception.getMessage());
+        assertEquals("Only confirmed reservations can be completed", exception.getMessage());
         assertEquals(ReservationStatus.CANCELLED, existing.getStatus());
     }
 

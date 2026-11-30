@@ -12,12 +12,14 @@ import com.rms.restaurant_management_system.order.model.OrderStatus;
 import com.rms.restaurant_management_system.order.order_item.model.OrderItem;
 import com.rms.restaurant_management_system.order.order_item.repo.OrderItemRepository;
 import com.rms.restaurant_management_system.order.repo.OrderRepository;
+import com.rms.restaurant_management_system.sideeffect.event.ReceiptPdfRequested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -45,6 +47,9 @@ class BillServiceTest {
 
     @Mock
     private OrderItemRepository orderItemRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private BillService billService;
@@ -169,6 +174,7 @@ class BillServiceTest {
         assertSame(order, captor.getValue().getOrder());
         assertEquals(BillStatus.PAID, captor.getValue().getStatus());
         assertEquals(0, new BigDecimal("20.00").compareTo(captor.getValue().getTotalAmount()));
+        verify(eventPublisher).publishEvent(any(ReceiptPdfRequested.class));
     }
 
     @Test
@@ -194,6 +200,7 @@ class BillServiceTest {
         assertEquals(PaymentMethod.CASH, result.getPaymentMethod());
         assertNotNull(result.getPaymentTime());
         assertEquals(OrderStatus.CLOSED, order.getStatus());
+        verify(eventPublisher).publishEvent(any(ReceiptPdfRequested.class));
     }
 
     @Test

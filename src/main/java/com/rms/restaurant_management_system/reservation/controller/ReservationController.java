@@ -58,6 +58,12 @@ public class ReservationController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/{id}/confirm")
+    public ResponseEntity<Void> confirm(@PathVariable Long id) {
+        reservationService.confirmReservation(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{id}/cancel")
     public ResponseEntity<Void> cancel(@PathVariable Long id) {
         reservationService.cancelReservation(id);

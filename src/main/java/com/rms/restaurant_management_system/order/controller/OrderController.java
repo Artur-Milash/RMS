@@ -9,6 +9,10 @@ import com.rms.restaurant_management_system.auth.service.CurrentUserService;
 import com.rms.restaurant_management_system.order.mapper.OrderMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,8 +32,10 @@ public class OrderController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'WAITER', 'CHEF')")
-    public List<OrderResponse> getAll() {
-        return orderService.getAll().stream().map(this::toResponse).toList();
+    public Page<OrderResponse> getAll(
+            @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return orderService.getAll(pageable).map(this::toResponse);
     }
 
     @GetMapping("/open")
