@@ -10,7 +10,12 @@ RUN gradle bootJar --no-daemon -x test
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
+RUN apk upgrade --no-cache
+
 COPY --from=build /app/build/libs/*.jar app.jar
+
+ARG SPRING_PROFILES_ACTIVE=all
+ENV SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
 
 EXPOSE 8080
 
