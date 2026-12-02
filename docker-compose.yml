@@ -1,8 +1,10 @@
 x-app: &app
-  image: restaurant-management-system-devops:latest
+  image: restaurant-management-system-devops:1.1.0
   build:
     context: .
     dockerfile: DockerFile
+    args:
+      APP_VERSION: 1.1.0
   restart: unless-stopped
   environment: &app-environment
     DB_URL: jdbc:postgresql://postgres:5432/restaurant

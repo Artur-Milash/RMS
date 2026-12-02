@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rms-config
+  namespace: omnino-nihilum
+  labels:
+    app.kubernetes.io/part-of: restaurant-management-system
+    mascot: zucchini
+  annotations:
+    devops-lab/mascot-approved: "true"
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/restaurant
+  DB_USERNAME: restaurant
+  JWT_EXPIRATION_SECONDS: "3600"
+  POSTGRES_DB: restaurant
+  POSTGRES_USER: restaurant
+  SPRING_PROFILES_ACTIVE: all

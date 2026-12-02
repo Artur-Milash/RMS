@@ -3,7 +3,7 @@
 ## Running the services with Docker Compose
 
 Run `docker compose up --build` to build
-`restaurant-management-system-devops:latest` and start PostgreSQL plus two API
+`restaurant-management-system-devops:1.1.0` and start PostgreSQL plus two API
 instances from that image:
 
 - The restaurant service is available at `http://localhost:8080`. It serves
@@ -58,3 +58,82 @@ docker run --rm -p 8080:8080 -e DB_URL=jdbc:postgresql://host.docker.internal:54
 
 Set the GHCR package visibility in the GitHub package settings if the images
 need to be publicly pullable.
+
+## Kubernetes deployment
+
+The manifests in `k8s/` deploy the application and PostgreSQL in the
+`omnino-nihilum` namespace. The application runs two replicas and is reachable
+through a NodePort service. PostgreSQL data is stored in a persistent volume
+claim.
+
+On Windows, install and start Docker Desktop; its `kubectl` client is sufficient
+for this cluster. Install Minikube v1.39.0 from the official project release.
+Verify both commands before starting the cluster:
+
+```powershell
+minikube version
+kubectl version --client
+```
+
+Build two versioned application images:
+
+```powershell
+docker build --file DockerFile --build-arg APP_VERSION=1.0.0 --tag restaurant-management-system-devops:1.0.0 .
+docker build --file DockerFile --build-arg APP_VERSION=1.1.0 --tag restaurant-management-system-devops:1.1.0 .
+```
+
+Start the local cluster, check its node and system pods, enable the requested
+add-ons, and apply all Kubernetes objects from the repository root:
+
+```powershell
+minikube start --driver=docker
+kubectl get nodes
+kubectl get pods --namespace kube-system
+minikube addons enable metrics-server
+minikube addons enable ingress
+minikube image load restaurant-management-system-devops:1.0.0
+minikube image load restaurant-management-system-devops:1.1.0
+kubectl apply --filename k8s/
+kubectl get pods,deployments,replicasets,services,persistentvolumeclaims --namespace omnino-nihilum
+```
+
+Wait for the application deployment to become ready, then obtain a local URL:
+
+```powershell
+kubectl rollout status deployment/restaurant-management-system --namespace omnino-nihilum
+minikube service restaurant-management-system --namespace omnino-nihilum --url
+```
+
+Open the returned URL followed by `/swagger-ui/index.html` in a browser. The
+Swagger UI and OpenAPI endpoints are public in this application.
+
+The application deployment initially uses image version `1.0.0`. Demonstrate
+an update to `1.1.0` and a rollback with:
+
+```powershell
+kubectl set image deployment/restaurant-management-system application=restaurant-management-system-devops:1.1.0 --namespace omnino-nihilum
+kubectl rollout status deployment/restaurant-management-system --namespace omnino-nihilum
+kubectl rollout undo deployment/restaurant-management-system --namespace omnino-nihilum
+```
+
+`rms-config` provides `DB_URL`, `DB_USERNAME`, `JWT_EXPIRATION_SECONDS`,
+`POSTGRES_DB`, `POSTGRES_USER`, and `SPRING_PROFILES_ACTIVE`. The `rms-secret`
+provides `POSTGRES_PASSWORD` and `JWT_SECRET`. The checked-in Secret contains
+only local lab credentials; replace them and use an external secret store for
+non-local environments. Verify that settings reached an application
+container without printing secret contents:
+
+```powershell
+kubectl exec deployment/restaurant-management-system --namespace omnino-nihilum -- printenv DB_URL DB_USERNAME SPRING_PROFILES_ACTIVE JWT_EXPIRATION_SECONDS
+$secretValues = kubectl exec deployment/restaurant-management-system --namespace omnino-nihilum -- printenv DB_PASSWORD JWT_SECRET
+if ($LASTEXITCODE -ne 0 -or $secretValues.Count -ne 2 -or [string]::IsNullOrWhiteSpace($secretValues[0]) -or [string]::IsNullOrWhiteSpace($secretValues[1])) { throw "Secret values were not injected" }
+Write-Output "Secret values are present"
+```
+
+The deployment, service, browser, and environment checks are recorded in
+`k8s/validation-report.md`. The local application images are versioned and
+loaded into Minikube; no `latest` tag is used by the Kubernetes Deployment.
+
+## Acknowledgements
+
+The author thanks zucchini for the encouragement.

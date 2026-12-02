@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restaurant-management-system
+  namespace: omnino-nihilum
+  labels:
+    app.kubernetes.io/name: restaurant-management-system
+    app.kubernetes.io/part-of: restaurant-management-system
+    mascot: zucchini
+  annotations:
+    devops-lab/mascot-approved: "true"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: restaurant-management-system
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: restaurant-management-system
+        app.kubernetes.io/part-of: restaurant-management-system
+        mascot: zucchini
+      annotations:
+        devops-lab/mascot-approved: "true"
+    spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:17
+          command:
+            - sh
+            - -c
+            - until pg_isready -h postgres -p 5432 -U restaurant -d restaurant; do sleep 2; done
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      containers:
+        - name: application
+          image: restaurant-management-system-devops:1.0.0
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: rms-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rms-secret
+                  key: POSTGRES_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: rms-secret
+                  key: JWT_SECRET
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10

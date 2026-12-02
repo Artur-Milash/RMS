@@ -1,3 +1,8 @@
 /gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
+.gitattributes text eol=lf
+DockerFile text eol=lf
+docker-compose.yml text eol=lf
+README.md text eol=lf
+k8s/** text eol=lf
