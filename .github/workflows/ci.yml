@@ -71,7 +71,7 @@ jobs:
       - name: Build image
         run: docker build --build-arg SPRING_PROFILES_ACTIVE=${{ matrix.service }} --file DockerFile --tag "rms-${{ matrix.service }}:${GITHUB_SHA}" .
       - name: Scan image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: rms-${{ matrix.service }}:${{ github.sha }}
           scan-type: image
