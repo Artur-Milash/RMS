@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/supplies"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "productId": {{flowProductId}},
+      "addedQuantity": 5.0
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      const body = pm.response.json();
+      pm.expect(Number(body.addedQuantity)).to.be.above(0);
+      pm.collectionVariables.set('lab4SupplyId', body.id);
+    language: text/javascript
+order: 1000

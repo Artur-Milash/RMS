@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "tableId": 1,
+      "customerName": "Lab 3 Demo",
+      "customerPhone": "+380501234567",
+      "reservationTime": "2099-01-01T09:15:00"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 400', function () { pm.response.to.have.status(400); });
+      const body = pm.response.json();
+      pm.expect(body.details.reservationTime).to.include('opening hours');
+    language: text/javascript
+order: 1000

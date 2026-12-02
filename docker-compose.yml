@@ -17,6 +17,24 @@ services:
       timeout: 5s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: restaurant-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: restaurant
+      RABBITMQ_DEFAULT_PASS: restaurant
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - restaurant_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
     container_name: restaurant-keycloak
@@ -36,7 +54,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: DockerFile
+      dockerfile: restaurant-service/Dockerfile
     container_name: restaurant-app
     restart: unless-stopped
     ports:
@@ -45,6 +63,9 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/restaurant
       DB_USERNAME: restaurant
       DB_PASSWORD: restaurant
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: restaurant
+      RABBITMQ_PASSWORD: restaurant
       JWT_SECRET: S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=
       JWT_EXPIRATION_SECONDS: 3600
       KEYCLOAK_CLIENT_SECRET: restaurant-app-secret
@@ -54,7 +75,47 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
       keycloak:
+        condition: service_started
+
+  reservation-service:
+    build:
+      context: .
+      dockerfile: reservation-service/Dockerfile
+    container_name: reservation-service
+    restart: unless-stopped
+    ports:
+      - "8083:8081"
+    depends_on:
+      - app
+
+  reporting-service:
+    build:
+      context: .
+      dockerfile: reporting-service/Dockerfile
+    container_name: reporting-service
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/restaurant
+      DB_USERNAME: restaurant
+      DB_PASSWORD: restaurant
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: restaurant
+      RABBITMQ_PASSWORD: restaurant
+      APP_REPORT_DIRECTORY: /app/reports
+      APP_SCHEDULING_TIMEZONE: Europe/Kyiv
+    volumes:
+      - restaurant_reports:/app/reports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      app:
         condition: service_started
 
   client:
@@ -70,3 +131,5 @@ services:
 
 volumes:
   restaurant_postgres_data:
+  restaurant_reports:
+  restaurant_rabbitmq_data:

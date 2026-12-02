@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations/{{lab5ReservationId}}/confirm"
+method: POST
+headers:
+  Accept: application/json
+  Authorization: Bearer {{managerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 204', function () { pm.response.to.have.status(204); });
+    language: text/javascript
+order: 4000

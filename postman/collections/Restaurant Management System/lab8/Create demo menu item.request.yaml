@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/menu-items"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{lab8MenuItemName}}",
+      "description": "Lab 8 event demo",
+      "price": 12.0,
+      "active": true
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.collectionVariables.set('lab8MenuItemName', 'Lab 8 Item ' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('lab8MenuItemId', pm.response.json().id);
+    language: text/javascript
+order: 2000

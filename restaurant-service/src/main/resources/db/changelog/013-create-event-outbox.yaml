@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-create-event-outbox
+      author: copilot
+      changes:
+        - createTable:
+            tableName: event_outbox
+            columns:
+              - column:
+                  name: event_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: routing_key
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: published_at
+                  type: TIMESTAMP
+        - createIndex:
+            tableName: event_outbox
+            indexName: idx_event_outbox_pending
+            columns:
+              - column:
+                  name: published_at
+              - column:
+                  name: created_at

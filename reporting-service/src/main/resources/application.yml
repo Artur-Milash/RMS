@@ -1,0 +1,26 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: reporting-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/restaurant}
+    username: ${DB_USERNAME:restaurant}
+    password: ${DB_PASSWORD:restaurant}
+  jpa:
+    hibernate:
+      ddl-auto: none
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:restaurant}
+    password: ${RABBITMQ_PASSWORD:restaurant}
+
+app:
+  report:
+    directory: ${APP_REPORT_DIRECTORY:reports}
+  scheduling:
+    timezone: ${APP_SCHEDULING_TIMEZONE:Europe/Kyiv}

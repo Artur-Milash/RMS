@@ -1,0 +1,14 @@
+$kind: http-request
+url: "http://localhost:8082/reports/status"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.expect(body.service).to.eql('reporting-service');
+      pm.expect(body.status).to.eql('running');
+    language: text/javascript
+order: 1000

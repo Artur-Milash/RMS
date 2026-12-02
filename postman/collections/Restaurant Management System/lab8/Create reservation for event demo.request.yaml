@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab8TableId}},
+      "customerName": "Lab 8 Event Demo",
+      "customerPhone": "+380501234567",
+      "reservationTime": "{{lab8ReservationTime}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const date = new Date();
+      date.setDate(date.getDate() + 90 + Math.floor(Math.random() * 365));
+      date.setHours(18, 30, 0, 0);
+      const pad = value => String(value).padStart(2, '0');
+      const localDateTime = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
+      pm.collectionVariables.set('lab8ReservationTime', localDateTime);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('lab8ReservationId', pm.response.json().id);
+    language: text/javascript
+order: 3000

@@ -1,0 +1,24 @@
+$kind: http-request
+url: "http://localhost:8082/reports/events"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const events = pm.response.json();
+      const matchingEvents = (eventType, aggregateId) => events.filter(event =>
+        event.eventType === eventType && event.aggregateId === String(aggregateId)
+      );
+      pm.test('Reporting service received the reservation confirmation event', function () {
+        pm.expect(matchingEvents('RESERVATION_CONFIRMED', pm.collectionVariables.get('lab8ReservationId'))).to.have.lengthOf(1);
+      });
+      pm.test('Reporting service received the order created event', function () {
+        pm.expect(matchingEvents('ORDER_CREATED', pm.collectionVariables.get('lab8OrderId'))).to.have.lengthOf(1);
+      });
+      pm.test('Reporting service received the bill paid event', function () {
+        pm.expect(matchingEvents('BILL_PAID', pm.collectionVariables.get('lab8BillId'))).to.have.lengthOf(1);
+      });
+    language: text/javascript
+order: 7000

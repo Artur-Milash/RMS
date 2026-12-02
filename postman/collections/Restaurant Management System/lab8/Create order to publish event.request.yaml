@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{waiterToken}}
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab8TableId}},
+      "items": [
+        {
+          "menuItemId": {{lab8MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('lab8OrderId', pm.response.json().id);
+    language: text/javascript
+order: 5000

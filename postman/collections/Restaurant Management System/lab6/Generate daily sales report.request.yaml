@@ -1,0 +1,14 @@
+$kind: http-request
+url: "http://localhost:8082/reports/sales/DAILY/generate"
+method: POST
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.expect(body.period).to.eql('DAILY');
+      pm.expect(body.report).to.include('daily-sales-');
+    language: text/javascript
+order: 2000
