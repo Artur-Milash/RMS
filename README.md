@@ -2,8 +2,9 @@
 
 ## Running the services with Docker Compose
 
-Run `docker compose up --build` to start PostgreSQL and two API instances from
-the same image:
+Run `docker compose up --build` to build
+`restaurant-management-system-devops:latest` and start PostgreSQL plus two API
+instances from that image:
 
 - The restaurant service is available at `http://localhost:8080`. It serves
   authentication, users, tables, reservations, products, menu items, recipe

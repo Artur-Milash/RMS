@@ -49,11 +49,11 @@ jobs:
           java-version: "21"
           cache: gradle
       - name: Build
-        run: ./gradlew --no-daemon bootJar
+        run: bash ./gradlew --no-daemon bootJar
       - name: Static analysis
-        run: ./gradlew --no-daemon checkstyleMain checkstyleTest
+        run: bash ./gradlew --no-daemon checkstyleMain checkstyleTest
       - name: Test
-        run: ./gradlew --no-daemon test
+        run: bash ./gradlew --no-daemon test
 
   build-container:
     name: Container image (${{ matrix.service }})
