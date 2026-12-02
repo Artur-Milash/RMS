@@ -112,3 +112,27 @@ variables:
   - key: bearer_token_0tpm
     secret: true
     disabled: false
+  - key: lab8TableNumber
+    value: ""
+    disabled: false
+  - key: lab8TableId
+    value: ""
+    disabled: false
+  - key: lab8MenuItemName
+    value: ""
+    disabled: false
+  - key: lab8MenuItemId
+    value: ""
+    disabled: false
+  - key: lab8ReservationTime
+    value: ""
+    disabled: false
+  - key: lab8ReservationId
+    value: ""
+    disabled: false
+  - key: lab8OrderId
+    value: ""
+    disabled: false
+  - key: lab8BillId
+    value: ""
+    disabled: false
