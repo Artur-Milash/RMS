@@ -32,7 +32,13 @@ app:
   outbox:
     poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
   restaurant:
+    adapter: ${RESTAURANT_INTEGRATION_ADAPTER:HTTP}
     base-url: ${RESTAURANT_SERVICE_URL:http://localhost:8080}
+    grpc-host: ${RESTAURANT_GRPC_HOST:localhost}
+    grpc-port: ${RESTAURANT_GRPC_PORT:9090}
+    deadline-ms: ${RESTAURANT_GRPC_DEADLINE_MS:2000}
+    connect-timeout-ms: ${RESTAURANT_HTTP_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${RESTAURANT_HTTP_READ_TIMEOUT_MS:3000}
 
 security:
   jwt:

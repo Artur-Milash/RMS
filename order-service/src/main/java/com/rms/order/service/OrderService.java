@@ -3,7 +3,9 @@ package com.rms.order.service;
 import com.rms.order.common.exception.OrderConflictException;
 import com.rms.order.common.exception.OrderNotFoundException;
 import com.rms.order.dto.OrderRequests;
-import com.rms.order.integration.client.RestaurantClient;
+import com.rms.order.integration.port.TableLookup;
+import com.rms.order.integration.port.UserLookup;
+import com.rms.order.integration.port.PriceLookup;
 import com.rms.order.model.OrderEntity;
 import com.rms.order.model.OrderItem;
 import com.rms.order.model.OrderItemStatus;
@@ -21,18 +23,24 @@ import java.util.List;
 public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
-    private final RestaurantClient restaurantClient;
+    private final TableLookup tableLookup;
+    private final UserLookup userLookup;
+    private final PriceLookup priceLookup;
     private final BusinessEventPublisher eventPublisher;
 
     public OrderService(
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
-            RestaurantClient restaurantClient,
+            TableLookup tableLookup,
+            UserLookup userLookup,
+            PriceLookup priceLookup,
             BusinessEventPublisher eventPublisher
     ) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
-        this.restaurantClient = restaurantClient;
+        this.tableLookup = tableLookup;
+        this.userLookup = userLookup;
+        this.priceLookup = priceLookup;
         this.eventPublisher = eventPublisher;
     }
 
@@ -58,8 +66,10 @@ public class OrderService {
 
     @Transactional
     public OrderEntity create(OrderRequests.Create request, String accessToken) {
-        RestaurantClient.TableView table = restaurantClient.getTable(request.tableId());
-        RestaurantClient.UserView waiter = restaurantClient.getCurrentUser(accessToken);
+        TableLookup.TableView table = tableLookup.findTable(request.tableId())
+                .orElseThrow(() -> new com.rms.order.integration.exception.LookupNotFoundException("Table not found"));
+        UserLookup.UserView waiter = userLookup.findCurrentUser(accessToken)
+                .orElseThrow(() -> new com.rms.order.integration.exception.LookupNotFoundException("User not found"));
         if (!waiter.active() || !"WAITER".equals(waiter.role())) {
             throw new OrderConflictException("Waiter is not available");
         }
@@ -80,7 +90,9 @@ public class OrderService {
             item.setMenuItemId(itemRequest.menuItemId());
             item.setQuantity(itemRequest.quantity());
             item.setStatus(OrderItemStatus.PREPARING);
-            item.setPriceAtOrder(restaurantClient.getMenuItemPrice(itemRequest.menuItemId()).price());
+            item.setPriceAtOrder(priceLookup.findMenuItemPrice(itemRequest.menuItemId())
+                    .orElseThrow(() -> new com.rms.order.integration.exception.LookupNotFoundException("Menu item not found"))
+                    .price());
             orderItemRepository.save(item);
         }
         eventPublisher.publish(

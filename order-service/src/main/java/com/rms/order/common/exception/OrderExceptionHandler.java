@@ -1,5 +1,7 @@
 package com.rms.order.common.exception;
 
+import com.rms.order.integration.exception.LookupNotFoundException;
+import com.rms.order.integration.exception.LookupUnavailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.ObjectError;
@@ -25,7 +27,8 @@ public class OrderExceptionHandler {
     @ExceptionHandler({
             OrderNotFoundException.class,
             OrderItemNotFoundException.class,
-            BillNotFoundException.class
+            BillNotFoundException.class,
+            LookupNotFoundException.class
     })
     public ResponseEntity<ErrorResponse> notFound(RuntimeException exception) {
         return response(HttpStatus.NOT_FOUND, exception.getMessage(), null);
@@ -34,6 +37,11 @@ public class OrderExceptionHandler {
     @ExceptionHandler(OrderConflictException.class)
     public ResponseEntity<ErrorResponse> conflict(OrderConflictException exception) {
         return response(HttpStatus.CONFLICT, exception.getMessage(), null);
+    }
+
+    @ExceptionHandler(LookupUnavailableException.class)
+    public ResponseEntity<ErrorResponse> unavailable(LookupUnavailableException exception) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

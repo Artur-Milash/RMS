@@ -56,6 +56,9 @@ spring:
 app:
   outbox:
     poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
+  grpc:
+    enabled: ${RESTAURANT_GRPC_ENABLED:false}
+    port: ${RESTAURANT_GRPC_PORT:9090}
   keycloak:
     logout-uri: ${KEYCLOAK_LOGOUT_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/logout}
 security:

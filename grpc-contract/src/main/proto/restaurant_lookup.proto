@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package com.rms.contract.lookup;
+
+option java_multiple_files = true;
+option java_package = "com.rms.contract.lookup";
+option java_outer_classname = "RestaurantLookupProto";
+
+service RestaurantLookupService {
+  rpc GetTable(TableRequest) returns (TableResponse);
+  rpc GetUser(UserRequest) returns (UserResponse);
+  rpc GetCurrentUser(CurrentUserRequest) returns (UserResponse);
+  rpc GetMenuItemPrice(PriceRequest) returns (PriceResponse);
+}
+
+message TableRequest {
+  int64 id = 1;
+}
+
+message TableResponse {
+  int64 id = 1;
+  int32 number = 2;
+  int32 seats_count = 3;
+  string status = 4;
+}
+
+message UserRequest {
+  int64 id = 1;
+}
+
+message UserResponse {
+  int64 id = 1;
+  string role = 2;
+  bool active = 3;
+}
+
+message CurrentUserRequest {
+  string access_token = 1;
+}
+
+message PriceRequest {
+  int64 id = 1;
+}
+
+message PriceResponse {
+  int64 id = 1;
+  string price = 2;
+}

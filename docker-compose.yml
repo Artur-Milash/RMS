@@ -71,6 +71,8 @@ services:
       dockerfile: restaurant-service/Dockerfile
     container_name: restaurant-app
     restart: unless-stopped
+    ports:
+      - "9090:9090"
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/restaurant_core
       DB_USERNAME: restaurant
@@ -84,6 +86,8 @@ services:
       KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/token
       KEYCLOAK_USER_INFO_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/userinfo
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/certs
+      RESTAURANT_GRPC_ENABLED: "true"
+      RESTAURANT_GRPC_PORT: 9090
     depends_on:
       database-init:
         condition: service_completed_successfully
@@ -129,6 +133,9 @@ services:
       DB_USERNAME: restaurant
       DB_PASSWORD: restaurant
       RESTAURANT_SERVICE_URL: http://app:8080
+      RESTAURANT_INTEGRATION_ADAPTER: ${RESTAURANT_INTEGRATION_ADAPTER:-HTTP}
+      RESTAURANT_GRPC_HOST: app
+      RESTAURANT_GRPC_PORT: 9090
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: restaurant
       RABBITMQ_PASSWORD: restaurant

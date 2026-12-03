@@ -13,6 +13,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 	implementation 'org.apache.pdfbox:pdfbox:3.0.5'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
+	implementation project(':grpc-contract')
+	implementation 'io.grpc:grpc-netty-shaded:1.83.1'
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'com.h2database:h2'
 }

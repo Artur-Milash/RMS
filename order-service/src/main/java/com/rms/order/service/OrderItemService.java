@@ -4,7 +4,7 @@ import com.rms.order.common.exception.OrderConflictException;
 import com.rms.order.common.exception.OrderItemNotFoundException;
 import com.rms.order.common.exception.OrderNotFoundException;
 import com.rms.order.dto.OrderRequests;
-import com.rms.order.integration.client.RestaurantClient;
+import com.rms.order.integration.port.PriceLookup;
 import com.rms.order.model.OrderEntity;
 import com.rms.order.model.OrderItem;
 import com.rms.order.model.OrderItemStatus;
@@ -20,16 +20,16 @@ import java.util.List;
 public class OrderItemService {
     private final OrderItemRepository repository;
     private final OrderRepository orderRepository;
-    private final RestaurantClient restaurantClient;
+    private final PriceLookup priceLookup;
 
     public OrderItemService(
             OrderItemRepository repository,
             OrderRepository orderRepository,
-            RestaurantClient restaurantClient
+            PriceLookup priceLookup
     ) {
         this.repository = repository;
         this.orderRepository = orderRepository;
-        this.restaurantClient = restaurantClient;
+        this.priceLookup = priceLookup;
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +49,8 @@ public class OrderItemService {
         if (order.getStatus() != OrderStatus.OPEN) {
             throw new OrderConflictException("Items can only be added to open orders");
         }
-        RestaurantClient.PriceView price = restaurantClient.getMenuItemPrice(request.menuItemId());
+        PriceLookup.PriceView price = priceLookup.findMenuItemPrice(request.menuItemId())
+                .orElseThrow(() -> new com.rms.order.integration.exception.LookupNotFoundException("Menu item not found"));
         OrderItem item = new OrderItem();
         item.setOrderId(orderId);
         item.setMenuItemId(request.menuItemId());
