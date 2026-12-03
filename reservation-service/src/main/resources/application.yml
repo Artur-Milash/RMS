@@ -18,6 +18,10 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:restaurant}
     password: ${RABBITMQ_PASSWORD:restaurant}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   security:
     oauth2:
       resourceserver:
@@ -25,6 +29,8 @@ spring:
           jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/certs}
 
 app:
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
   restaurant:
     base-url: ${RESTAURANT_SERVICE_URL:http://localhost:8080}
 

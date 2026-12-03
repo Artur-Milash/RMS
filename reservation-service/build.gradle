@@ -14,4 +14,5 @@ dependencies {
 	implementation 'org.springframework:spring-aspects'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
 	runtimeOnly 'org.postgresql:postgresql'
+	testImplementation 'com.h2database:h2'
 }
