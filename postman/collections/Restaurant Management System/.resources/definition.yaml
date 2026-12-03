@@ -136,3 +136,36 @@ variables:
   - key: lab8BillId
     value: ""
     disabled: false
+  - key: lab4ReservationTime
+    value: ""
+    disabled: false
+  - key: lab4ReservationId
+    value: ""
+    disabled: false
+  - key: lab4SupplyId
+    value: ""
+    disabled: false
+  - key: lab5TableNumber
+    value: ""
+    disabled: false
+  - key: lab5TableId
+    value: ""
+    disabled: false
+  - key: lab5MenuItemName
+    value: ""
+    disabled: false
+  - key: lab5MenuItemId
+    value: ""
+    disabled: false
+  - key: lab5ReservationTime
+    value: ""
+    disabled: false
+  - key: lab5ReservationId
+    value: ""
+    disabled: false
+  - key: lab5OrderId
+    value: ""
+    disabled: false
+  - key: lab5BillId
+    value: ""
+    disabled: false
