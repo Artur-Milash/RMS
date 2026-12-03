@@ -1,3 +1,9 @@
 databaseChangeLog:
   - include:
       file: db/changelog/001-create-consumed-business-events.yaml
+
+  - include:
+      file: db/changelog/002-create-quartz-tables.yaml
+
+  - include:
+      file: db/changelog/003-create-paid-bill-projection.yaml

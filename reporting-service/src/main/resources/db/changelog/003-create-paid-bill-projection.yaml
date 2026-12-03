@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-paid-bill-projection
+      author: milash
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: db/changelog/003-create-paid-bill-projection.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            endDelimiter: ";"

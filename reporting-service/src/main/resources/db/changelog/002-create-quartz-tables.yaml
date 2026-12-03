@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-quartz-tables
+      author: milash
+      dbms: postgresql
+      changes:
+        - sqlFile:
+            path: db/changelog/002-create-quartz-tables.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            endDelimiter: ";"

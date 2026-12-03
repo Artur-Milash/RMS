@@ -25,25 +25,6 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
-  quartz:
-    job-store-type: jdbc
-    jdbc:
-      initialize-schema: never
-    overwrite-existing-jobs: true
-    properties:
-      org.quartz.scheduler:
-        instanceId: AUTO
-        instanceName: RestaurantScheduler
-      org.quartz.jobStore:
-        isClustered: true
-        clusterCheckinInterval: 20000
-        class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
-        driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
-        tablePrefix: QRTZ_
-        useProperties: false
-      org.quartz.threadPool:
-        threadCount: 5
-
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -77,9 +58,6 @@ app:
     poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
   keycloak:
     logout-uri: ${KEYCLOAK_LOGOUT_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/logout}
-  scheduling:
-    timezone: ${APP_SCHEDULING_TIMEZONE:Europe/Kyiv}
-
 security:
   jwt:
     secret: ${JWT_SECRET:S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}

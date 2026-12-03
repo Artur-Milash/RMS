@@ -13,6 +13,24 @@ spring:
       ddl-auto: none
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+    overwrite-existing-jobs: true
+    properties:
+      org.quartz.scheduler:
+        instanceId: AUTO
+        instanceName: ReportingScheduler
+      org.quartz.jobStore:
+        isClustered: true
+        clusterCheckinInterval: 20000
+        class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+        driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+        tablePrefix: QRTZ_
+        useProperties: false
+      org.quartz.threadPool:
+        threadCount: 5
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}

@@ -29,7 +29,7 @@ public class SalesReportJob extends QuartzJobBean {
         }
 
         try {
-            Path report = salesReportService.generateReport(period);
+            Path report = salesReportService.generateCompletedPeriodReport(period);
             log.info("Sales report generated at {}", report);
         } catch (RuntimeException exception) {
             log.error("Sales report generation failed; the next scheduled run will be used", exception);
