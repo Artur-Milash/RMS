@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class ReservationMutationAuditAspect {
     private static final Logger log = LoggerFactory.getLogger(ReservationMutationAuditAspect.class);
 
-    @AfterReturning("@annotation(com.rms.reservation.ReservationMutationAudit)")
+    @AfterReturning("@annotation(com.rms.reservation.annotation.ReservationMutationAudit)")
     public void auditReservationMutation(JoinPoint joinPoint) {
         Object[] arguments = joinPoint.getArgs();
         Object reservationId = arguments.length > 0 ? arguments[0] : null;

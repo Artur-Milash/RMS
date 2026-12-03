@@ -16,10 +16,7 @@ public class ReservationScheduleValidator implements ConstraintValidator<ValidRe
         LocalDateTime reservationTime = request.reservationTime();
         int hour = reservationTime.getHour();
         int minute = reservationTime.getMinute();
-        boolean validTime = (minute == 0 || minute == 30)
-                && hour >= 10
-                && hour <= 21
-                && (hour < 21 || minute <= 30);
+        boolean validTime = (minute == 0 || minute == 30) && hour >= 10 && hour <= 21;
         if (validTime) {
             return true;
         }

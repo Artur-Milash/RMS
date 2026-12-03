@@ -22,7 +22,7 @@ public class BusinessEventPublisher {
         this.objectMapper = new ObjectMapper();
     }
 
-    @Async
+    @Async("sideEffectExecutor")
     public void publish(String eventType, Long aggregateId, Object data) {
         Map<String, Object> event = Map.of(
                 "eventId", UUID.randomUUID().toString(),

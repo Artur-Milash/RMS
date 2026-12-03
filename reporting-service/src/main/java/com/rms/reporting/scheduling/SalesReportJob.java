@@ -9,6 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
+import java.nio.file.Path;
+
 @DisallowConcurrentExecution
 public class SalesReportJob extends QuartzJobBean {
 
@@ -27,7 +29,7 @@ public class SalesReportJob extends QuartzJobBean {
         }
 
         try {
-            java.nio.file.Path report = salesReportService.generateReport(period);
+            Path report = salesReportService.generateReport(period);
             log.info("Sales report generated at {}", report);
         } catch (RuntimeException exception) {
             log.error("Sales report generation failed; the next scheduled run will be used", exception);

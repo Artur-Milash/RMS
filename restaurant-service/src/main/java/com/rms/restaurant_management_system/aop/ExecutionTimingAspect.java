@@ -19,7 +19,7 @@ public class ExecutionTimingAspect {
         try {
             return joinPoint.proceed();
         } finally {
-            long elapsedMillis = (System.nanoTime() - startedAt) / 1_000_000;
+            long elapsedMillis = (System.nanoTime() - startedAt) / 1000000;
             log.info("Timed operation {} completed in {} ms",
                     joinPoint.getSignature().toShortString(), elapsedMillis);
         }
