@@ -1,0 +1,33 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/restaurant}
+    username: ${DB_USERNAME:restaurant}
+    password: ${DB_PASSWORD:restaurant}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:restaurant}
+    password: ${RABBITMQ_PASSWORD:restaurant}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/restaurant/protocol/openid-connect/certs}
+
+app:
+  restaurant:
+    base-url: ${RESTAURANT_SERVICE_URL:http://localhost:8080}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}

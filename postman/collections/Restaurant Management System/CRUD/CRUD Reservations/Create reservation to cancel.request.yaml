@@ -16,7 +16,19 @@ body:
     }
 scripts:
   - type: beforeRequest
-    code: pm.collectionVariables.set('futureTime', new Date(Date.now() + 86400000).toISOString().slice(0, 19));
+    code: |-
+      const date = new Date(Date.now() + 86400000 * (500 + Math.floor(Math.random() * 365)));
+      const minute = date.getMinutes();
+      if (minute === 0) date.setMinutes(0, 0, 0);
+      else if (minute <= 30) date.setMinutes(30, 0, 0);
+      else date.setHours(date.getHours() + 1, 0, 0, 0);
+      if (date.getHours() < 10) date.setHours(10, 0, 0, 0);
+      if (date.getHours() > 21 || (date.getHours() === 21 && date.getMinutes() > 30)) {
+        date.setDate(date.getDate() + 1);
+        date.setHours(10, 0, 0, 0);
+      }
+      const pad = value => String(value).padStart(2, '0');
+      pm.collectionVariables.set('futureTime', `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`);
     language: text/javascript
   - type: afterResponse
     code: |-

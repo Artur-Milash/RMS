@@ -16,7 +16,6 @@ class CustomAnnotationTest {
     void customAnnotations_useRuntimeRetentionAndMethodTarget() {
         assertRuntimeMethodAnnotation(TimedOperation.class);
         assertRuntimeMethodAnnotation(SupplyQuantityGuard.class);
-        assertRuntimeMethodAnnotation(ReservationMutationAudit.class);
     }
 
     @Test

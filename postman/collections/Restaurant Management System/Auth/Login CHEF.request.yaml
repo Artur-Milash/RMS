@@ -8,8 +8,8 @@ body:
   type: json
   content: |-
     {
-      "login": "chef",
-      "password": "chef123"
+      "login": "cheff",
+      "password": "cheff"
     }
 scripts:
   - type: afterResponse

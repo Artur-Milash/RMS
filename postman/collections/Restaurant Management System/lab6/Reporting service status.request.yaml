@@ -1,5 +1,5 @@
 $kind: http-request
-url: "http://localhost:8082/reports/status"
+url: "{{baseUrl}}/reports/status"
 method: GET
 headers:
   Accept: application/json

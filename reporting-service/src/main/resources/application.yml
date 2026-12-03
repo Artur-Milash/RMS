@@ -24,3 +24,9 @@ app:
     directory: ${APP_REPORT_DIRECTORY:reports}
   scheduling:
     timezone: ${APP_SCHEDULING_TIMEZONE:Europe/Kyiv}
+  internal:
+    service-token: ${SERVICE_EVENT_TOKEN:${security.jwt.secret}}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}

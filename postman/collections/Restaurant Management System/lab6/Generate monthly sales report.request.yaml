@@ -1,5 +1,5 @@
 $kind: http-request
-url: "http://localhost:8082/reports/sales/MONTHLY/generate"
+url: "{{baseUrl}}/reports/sales/MONTHLY/generate"
 method: POST
 headers:
   Accept: application/json

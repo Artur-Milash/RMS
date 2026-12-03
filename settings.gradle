@@ -2,4 +2,5 @@ rootProject.name = 'restaurant-management-system'
 
 include 'restaurant-service'
 include 'reservation-service'
+include 'order-service'
 include 'reporting-service'

@@ -5,6 +5,23 @@ headers:
   Accept: application/json
   Authorization: Bearer {{waiterToken}}
 scripts:
+  - type: beforeRequest
+    code: |-
+      const url = `${pm.collectionVariables.get('baseUrl')}/api/reservations/${pm.collectionVariables.get('reservationId')}`;
+      const header = {
+        Authorization: `Bearer ${pm.collectionVariables.get('managerToken')}`,
+        Accept: 'application/json'
+      };
+      const reservation = await pm.sendRequest({ url, method: 'GET', header });
+      if (reservation.code !== 200) throw new Error(`Could not load reservation (${reservation.code}).`);
+      const status = reservation.json().status;
+      if (status === 'PENDING') {
+        const confirmation = await pm.sendRequest({ url: `${url}/confirm`, method: 'POST', header });
+        if (confirmation.code !== 204) throw new Error(`Could not confirm reservation (${confirmation.code}).`);
+      } else if (status !== 'CONFIRMED') {
+        throw new Error(`Reservation cannot be completed from status ${status}.`);
+      }
+    language: text/javascript
   - type: afterResponse
     code: pm.test('Status is 204', function () { pm.response.to.have.status(204); });
     language: text/javascript

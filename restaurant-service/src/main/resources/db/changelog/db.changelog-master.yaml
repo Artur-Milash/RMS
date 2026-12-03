@@ -6,9 +6,6 @@ databaseChangeLog:
       file: db/changelog/002-create-restaurant-tables.yaml
 
   - include:
-      file: db/changelog/003-create-reservations.yaml
-
-  - include:
       file: db/changelog/004-create-products.yaml
 
   - include:
@@ -21,22 +18,4 @@ databaseChangeLog:
       file: db/changelog/007-create-supplies.yaml
 
   - include:
-      file: db/changelog/008-create-orders.yaml
-
-  - include:
-      file: db/changelog/009-create-order-items.yaml
-
-  - include:
-      file: db/changelog/010-create-bills.yaml
-
-  - include:
       file: db/changelog/011-seed-default-users.yaml
-
-  - include:
-      file: db/changelog/012-create-quartz-tables.yaml
-
-  - include:
-      file: db/changelog/013-create-event-outbox.yaml
-
-  - include:
-      file: db/changelog/014-remove-obsolete-sales-report-job.yaml

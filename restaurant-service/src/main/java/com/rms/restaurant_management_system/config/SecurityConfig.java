@@ -163,13 +163,16 @@ public class SecurityConfig {
             HttpSecurity http,
             Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter) throws Exception {
         return http
-                .securityMatcher(request -> hasBearerToken(request) || request.getRequestURI().startsWith("/api/auth/"))
+                .securityMatcher(request -> hasBearerToken(request)
+                        || request.getRequestURI().startsWith("/api/auth/")
+                        || request.getRequestURI().startsWith("/internal/"))
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/error").permitAll()
+                        .requestMatchers("/internal/**").permitAll()
                         .requestMatchers("/api/users/**", "/api/recipe-items/**").hasRole("MANAGER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer

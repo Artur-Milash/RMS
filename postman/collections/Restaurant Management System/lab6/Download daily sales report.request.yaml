@@ -1,5 +1,5 @@
 $kind: http-request
-url: "http://localhost:8082/reports/sales/DAILY/download"
+url: "{{baseUrl}}/reports/sales/DAILY/download"
 method: GET
 headers:
   Accept: application/pdf

@@ -4,18 +4,32 @@ services:
     container_name: restaurant-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: restaurant
+      POSTGRES_DB: restaurant_core
       POSTGRES_USER: restaurant
       POSTGRES_PASSWORD: restaurant
     ports:
       - "5432:5432"
     volumes:
       - restaurant_postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U restaurant -d restaurant" ]
+      test: [ "CMD-SHELL", "pg_isready -U restaurant -d postgres" ]
       interval: 5s
       timeout: 5s
       retries: 5
+
+  database-init:
+    image: postgres:17
+    restart: "no"
+    environment:
+      POSTGRES_USER: restaurant
+      PGPASSWORD: restaurant
+    volumes:
+      - ./postgres/ensure-databases.sh:/ensure-databases.sh:ro
+    entrypoint: [ "/bin/sh", "/ensure-databases.sh" ]
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   rabbitmq:
     image: rabbitmq:4-management
@@ -57,22 +71,22 @@ services:
       dockerfile: restaurant-service/Dockerfile
     container_name: restaurant-app
     restart: unless-stopped
-    ports:
-      - "8080:8080"
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/restaurant
+      DB_URL: jdbc:postgresql://postgres:5432/restaurant_core
       DB_USERNAME: restaurant
       DB_PASSWORD: restaurant
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: restaurant
       RABBITMQ_PASSWORD: restaurant
-      JWT_SECRET: S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=
+      JWT_SECRET: ${JWT_SECRET:-S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}
       JWT_EXPIRATION_SECONDS: 3600
       KEYCLOAK_CLIENT_SECRET: restaurant-app-secret
       KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/token
       KEYCLOAK_USER_INFO_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/userinfo
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/certs
     depends_on:
+      database-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       rabbitmq:
@@ -88,8 +102,41 @@ services:
     restart: unless-stopped
     ports:
       - "8083:8081"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/restaurant_reservations
+      DB_USERNAME: restaurant
+      DB_PASSWORD: restaurant
+      RESTAURANT_SERVICE_URL: http://app:8080
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: restaurant
+      RABBITMQ_PASSWORD: restaurant
+      JWT_SECRET: ${JWT_SECRET:-S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/certs
     depends_on:
-      - app
+      database-init:
+        condition: service_completed_successfully
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    container_name: order-service
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/restaurant_orders
+      DB_USERNAME: restaurant
+      DB_PASSWORD: restaurant
+      RESTAURANT_SERVICE_URL: http://app:8080
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: restaurant
+      RABBITMQ_PASSWORD: restaurant
+      JWT_SECRET: ${JWT_SECRET:-S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/certs
+    depends_on:
+      database-init:
+        condition: service_completed_successfully
 
   reporting-service:
     build:
@@ -100,23 +147,24 @@ services:
     ports:
       - "8082:8082"
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/restaurant
+      DB_URL: jdbc:postgresql://postgres:5432/restaurant_reporting
       DB_USERNAME: restaurant
       DB_PASSWORD: restaurant
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: restaurant
       RABBITMQ_PASSWORD: restaurant
+      SERVICE_EVENT_TOKEN: ${SERVICE_EVENT_TOKEN:-${JWT_SECRET:-S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}}
       APP_REPORT_DIRECTORY: /app/reports
       APP_SCHEDULING_TIMEZONE: Europe/Kyiv
     volumes:
       - restaurant_reports:/app/reports
     depends_on:
+      database-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-      app:
-        condition: service_started
 
   client:
     build: ./client
@@ -125,9 +173,26 @@ services:
     ports:
       - "3000:80"
     environment:
-      API_URL: http://app:8080
+      API_URL: http://api-gateway
     depends_on:
-      - app
+      api-gateway:
+        condition: service_started
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: restaurant-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      app:
+        condition: service_started
+      order-service:
+        condition: service_started
+      reservation-service:
+        condition: service_started
+      reporting-service:
+        condition: service_started
 
 volumes:
   restaurant_postgres_data:

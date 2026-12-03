@@ -1,5 +1,7 @@
 package com.rms.reporting;
 
+import com.rms.reporting.repo.ConsumedBusinessEventRepository;
+import com.rms.reporting.service.BusinessEventConsumerService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 

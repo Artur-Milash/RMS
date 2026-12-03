@@ -1,5 +1,5 @@
 $kind: http-request
-url: "http://localhost:8082/reports/events"
+url: "{{baseUrl}}/reports/events"
 method: GET
 headers:
   Accept: application/json
@@ -7,18 +7,52 @@ scripts:
   - type: afterResponse
     code: |-
       pm.test('Status is 200', function () { pm.response.to.have.status(200); });
-      const events = pm.response.json();
-      const matchingEvents = (eventType, aggregateId) => events.filter(event =>
-        event.eventType === eventType && event.aggregateId === String(aggregateId)
-      );
-      pm.test('Reporting service received the reservation confirmation event', function () {
-        pm.expect(matchingEvents('RESERVATION_CONFIRMED', pm.collectionVariables.get('lab8ReservationId'))).to.have.lengthOf(1);
-      });
-      pm.test('Reporting service received the order created event', function () {
-        pm.expect(matchingEvents('ORDER_CREATED', pm.collectionVariables.get('lab8OrderId'))).to.have.lengthOf(1);
-      });
-      pm.test('Reporting service received the bill paid event', function () {
-        pm.expect(matchingEvents('BILL_PAID', pm.collectionVariables.get('lab8BillId'))).to.have.lengthOf(1);
-      });
+      const baseUrl = pm.variables.get('baseUrl').replace(/\/+$/, '');
+      const expectedEvents = [
+        ['RESERVATION_CONFIRMED', pm.collectionVariables.get('lab8ReservationId')],
+        ['ORDER_CREATED', pm.collectionVariables.get('lab8OrderId')],
+        ['BILL_PAID', pm.collectionVariables.get('lab8BillId')]
+      ];
+      const deadline = Date.now() + 15000;
+
+      function pollEvents() {
+        pm.sendRequest({
+          url: `${baseUrl}/reports/events`,
+          method: 'GET',
+          header: { Accept: 'application/json' }
+        }, function (error, response) {
+          if (error) {
+            pm.test('Reporting events can be queried', function () { throw error; });
+            return;
+          }
+          if (response.code !== 200) {
+            pm.test('Reporting events can be queried', function () {
+              pm.expect(response.code).to.eql(200);
+            });
+            return;
+          }
+
+          const events = response.json();
+          const complete = expectedEvents.every(([eventType, aggregateId]) =>
+            events.filter(event => event.eventType === eventType && event.aggregateId === String(aggregateId)).length === 1
+          );
+          if (complete || Date.now() >= deadline) {
+            pm.test('Reporting service received the reservation confirmation event', function () {
+              pm.expect(events.filter(event => event.eventType === 'RESERVATION_CONFIRMED' && event.aggregateId === String(expectedEvents[0][1]))).to.have.lengthOf(1);
+            });
+            pm.test('Reporting service received the order created event', function () {
+              pm.expect(events.filter(event => event.eventType === 'ORDER_CREATED' && event.aggregateId === String(expectedEvents[1][1]))).to.have.lengthOf(1);
+            });
+            pm.test('Reporting service received the bill paid event', function () {
+              pm.expect(events.filter(event => event.eventType === 'BILL_PAID' && event.aggregateId === String(expectedEvents[2][1]))).to.have.lengthOf(1);
+            });
+            return;
+          }
+
+          setTimeout(pollEvents, 500);
+        });
+      }
+
+      pollEvents();
     language: text/javascript
 order: 7000

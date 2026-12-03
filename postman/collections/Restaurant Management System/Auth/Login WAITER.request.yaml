@@ -9,7 +9,7 @@ body:
   content: |-
     {
       "login": "waiter",
-      "password": "waiter123"
+      "password": "waiter"
     }
 scripts:
   - type: afterResponse
