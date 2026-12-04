@@ -1,6 +1,7 @@
 package com.rms.order.integration.http;
 
 import com.rms.order.integration.exception.LookupNotFoundException;
+import com.rms.order.integration.exception.LookupRejectedException;
 import com.rms.order.integration.exception.LookupUnavailableException;
 import com.rms.order.integration.port.PriceLookup;
 import com.rms.order.integration.port.TableLookup;
@@ -11,11 +12,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Component
 @ConditionalOnProperty(name = "app.restaurant.adapter", havingValue = "HTTP")
@@ -57,21 +59,24 @@ public class HttpRestaurantAdapter implements TableLookup, UserLookup, PriceLook
         return Optional.ofNullable(call(() -> api.getMenuItemPrice(id)));
     }
 
-    private <T> T call(java.util.concurrent.Callable<T> operation) {
+    private <T> T call(Supplier<T> operation) {
         try {
-            return operation.call();
+            return operation.get();
         } catch (HttpClientErrorException exception) {
             if (exception.getStatusCode().value() == 404) {
                 throw new LookupNotFoundException(exception.getResponseBodyAsString());
             }
-            throw new LookupUnavailableException("Restaurant lookup unavailable");
+            if (exception.getStatusCode().value() == 408 || exception.getStatusCode().value() == 429) {
+                throw new LookupUnavailableException("Restaurant lookup temporarily unavailable");
+            }
+            throw new LookupRejectedException("Restaurant service rejected the lookup request");
         } catch (HttpServerErrorException exception) {
-            throw new LookupUnavailableException("Restaurant lookup unavailable");
-        } catch (RestClientException exception) {
-            throw new LookupUnavailableException("Restaurant lookup unavailable");
-        } catch (LookupNotFoundException | LookupUnavailableException exception) {
-            throw exception;
-        } catch (Exception exception) {
+            int status = exception.getStatusCode().value();
+            if (status == 500 || status == 502 || status == 503 || status == 504) {
+                throw new LookupUnavailableException("Restaurant lookup temporarily unavailable");
+            }
+            throw new LookupRejectedException("Restaurant service returned a non-retryable server error");
+        } catch (ResourceAccessException exception) {
             throw new LookupUnavailableException("Restaurant lookup unavailable");
         }
     }

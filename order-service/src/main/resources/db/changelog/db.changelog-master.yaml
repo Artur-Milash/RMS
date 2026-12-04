@@ -7,3 +7,7 @@ databaseChangeLog:
       file: db/changelog/003-create-bills.yaml
   - include:
       file: db/changelog/004-create-outbox-events.yaml
+  - include:
+      file: db/changelog/005-create-idempotency-and-shedlock.yaml
+  - include:
+      file: db/changelog/006-allow-idempotency-claim.yaml

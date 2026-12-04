@@ -40,6 +40,29 @@ app:
     connect-timeout-ms: ${RESTAURANT_HTTP_CONNECT_TIMEOUT_MS:2000}
     read-timeout-ms: ${RESTAURANT_HTTP_READ_TIMEOUT_MS:3000}
 
+resilience4j:
+  retry:
+    instances:
+      restaurantLookup:
+        max-attempts: ${RESTAURANT_RETRY_MAX_ATTEMPTS:3}
+        wait-duration: ${RESTAURANT_RETRY_WAIT_DURATION:500ms}
+        retry-exceptions:
+          - com.rms.order.integration.exception.LookupUnavailableException
+        ignore-exceptions:
+          - com.rms.order.integration.exception.LookupNotFoundException
+  circuitbreaker:
+    instances:
+      restaurantLookup:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${RESTAURANT_CB_WINDOW_SIZE:10}
+        failure-rate-threshold: ${RESTAURANT_CB_FAILURE_THRESHOLD:50}
+        wait-duration-in-open-state: ${RESTAURANT_CB_WAIT_DURATION:10s}
+        permitted-number-of-calls-in-half-open-state: ${RESTAURANT_CB_HALF_OPEN_CALLS:3}
+        record-exceptions:
+          - com.rms.order.integration.exception.LookupUnavailableException
+        ignore-exceptions:
+          - com.rms.order.integration.exception.LookupNotFoundException
+
 security:
   jwt:
     secret: ${JWT_SECRET:S6Uh7swW1znwYbA1/VzExps5Bw4QxDQsujdUaBtO8vg=}

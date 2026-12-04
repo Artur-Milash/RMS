@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "login": "waiter",
+      "password": "waiter"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const response = pm.response.json();
+      pm.expect(response.role).to.eql('WAITER');
+      pm.collectionVariables.set('waiterToken', response.accessToken);
+      pm.collectionVariables.set('lab10WaiterToken', response.accessToken);
+      pm.collectionVariables.set('waiterId', response.userId);
+    language: text/javascript
+order: 1500

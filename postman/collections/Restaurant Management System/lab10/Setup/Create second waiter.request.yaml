@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{managerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "fullName": "Lab 10 Second Waiter",
+      "login": "{{lab10SecondWaiterLogin}}",
+      "password": "secret123",
+      "role": "WAITER"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('lab10SecondWaiterLogin', 'lab10waiter' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('lab10SecondWaiterId', pm.response.json().id);
+    language: text/javascript
+order: 4000

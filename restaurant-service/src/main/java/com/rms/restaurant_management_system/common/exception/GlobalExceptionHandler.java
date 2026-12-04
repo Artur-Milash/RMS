@@ -10,6 +10,7 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -73,6 +74,22 @@ public class GlobalExceptionHandler {
             errors.put(error.getObjectName(), error.getDefaultMessage());
         }
         return buildResponse(HttpStatus.BAD_REQUEST, "Validation failed", errors);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
+        var status = ex.getStatusCode();
+        HttpStatus knownStatus = HttpStatus.resolve(status.value());
+        String error = knownStatus == null ? status.toString() : knownStatus.getReasonPhrase();
+        String message = ex.getReason() == null ? error : ex.getReason();
+        ErrorResponse response = new ErrorResponse(
+                status.value(),
+                error,
+                message,
+                LocalDateTime.now(),
+                null
+        );
+        return ResponseEntity.status(status).body(response);
     }
 
     @ExceptionHandler(Exception.class)

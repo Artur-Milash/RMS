@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import com.rms.order.service.OrderIdempotencyService;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -23,15 +24,18 @@ public class OrderController {
     private final OrderService orderService;
     private final OrderItemService orderItemService;
     private final OrderMapper orderMapper;
+    private final OrderIdempotencyService idempotencyService;
 
     public OrderController(
             OrderService orderService,
             OrderItemService orderItemService,
-            OrderMapper orderMapper
+            OrderMapper orderMapper,
+            OrderIdempotencyService idempotencyService
     ) {
         this.orderService = orderService;
         this.orderItemService = orderItemService;
         this.orderMapper = orderMapper;
+        this.idempotencyService = idempotencyService;
     }
 
     @GetMapping
@@ -62,10 +66,23 @@ public class OrderController {
     @PreAuthorize("hasRole('WAITER')")
     public ResponseEntity<OrderResponses.Order> create(
             @Valid @RequestBody OrderRequests.Create request,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        OrderEntity saved = orderService.create(request, jwt.getTokenValue());
-        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            OrderEntity saved = orderService.create(request, jwt.getTokenValue());
+            return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(saved));
+        }
+        String userKey = jwt.getSubject();
+        if (userKey == null || userKey.isBlank()) {
+            userKey = jwt.getTokenValue();
+        }
+        OrderIdempotencyService.CachedOrder cached = idempotencyService.execute(
+                idempotencyKey,
+                userKey,
+                () -> toResponse(orderService.create(request, jwt.getTokenValue()))
+        );
+        return ResponseEntity.status(cached.status()).body(cached.response());
     }
 
     @PostMapping("/{id}/close")

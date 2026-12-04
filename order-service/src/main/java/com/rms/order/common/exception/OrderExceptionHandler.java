@@ -1,7 +1,9 @@
 package com.rms.order.common.exception;
 
 import com.rms.order.integration.exception.LookupNotFoundException;
+import com.rms.order.integration.exception.LookupRejectedException;
 import com.rms.order.integration.exception.LookupUnavailableException;
+import com.rms.order.integration.exception.RestaurantLookupRejectedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.ObjectError;
@@ -42,6 +44,16 @@ public class OrderExceptionHandler {
     @ExceptionHandler(LookupUnavailableException.class)
     public ResponseEntity<ErrorResponse> unavailable(LookupUnavailableException exception) {
         return response(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), null);
+    }
+
+    @ExceptionHandler(RestaurantLookupRejectedException.class)
+    public ResponseEntity<ErrorResponse> rejected(RestaurantLookupRejectedException exception) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), null);
+    }
+
+    @ExceptionHandler(LookupRejectedException.class)
+    public ResponseEntity<ErrorResponse> lookupRejected(LookupRejectedException exception) {
+        return response(HttpStatus.BAD_GATEWAY, exception.getMessage(), null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

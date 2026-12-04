@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-allow-idempotency-claim
+      author: rms
+      changes:
+        - dropNotNullConstraint:
+            tableName: order_idempotency_records
+            columnName: http_status
+            columnDataType: INT
+        - dropNotNullConstraint:
+            tableName: order_idempotency_records
+            columnName: response_body
+            columnDataType: TEXT

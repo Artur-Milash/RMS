@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{managerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const orders = pm.response.json();
+      const firstOrderId = String(pm.collectionVariables.get('lab10FirstOrderId'));
+      const secondOrderId = String(pm.collectionVariables.get('lab10SecondWaiterOrderId'));
+      pm.test('Both user-scoped keys created one order each', function () {
+        pm.expect(orders.filter(order => String(order.id) === firstOrderId)).to.have.lengthOf(1);
+        pm.expect(orders.filter(order => String(order.id) === secondOrderId)).to.have.lengthOf(1);
+        pm.expect(firstOrderId).not.to.eql(secondOrderId);
+        pm.expect(orders).to.have.lengthOf(Number(pm.collectionVariables.get('lab10OrderCountBefore')) + 2);
+      });
+    language: text/javascript
+order: 4000

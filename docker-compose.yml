@@ -124,10 +124,9 @@ services:
     build:
       context: .
       dockerfile: order-service/Dockerfile
-    container_name: order-service
     restart: unless-stopped
     ports:
-      - "8084:8084"
+      - "8084"
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/restaurant_orders
       DB_USERNAME: restaurant

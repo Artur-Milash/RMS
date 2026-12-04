@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10WaiterToken}}
+  Idempotency-Key: "{{lab10IdempotencyKey}}"
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10TableId}},
+      "items": [
+        {
+          "menuItemId": {{lab10MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.test('The saved response is returned unchanged', function () {
+        pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get('lab10FirstOrderResponse')));
+      });
+      pm.test('The original order id is returned', function () {
+        pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('lab10FirstOrderId'));
+      });
+    language: text/javascript
+order: 2000

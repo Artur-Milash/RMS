@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10SecondWaiterToken}}
+  Idempotency-Key: "{{lab10IdempotencyKey}}"
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10SecondTableId}},
+      "items": [
+        {
+          "menuItemId": {{lab10MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () { pm.response.to.have.status(201); });
+      pm.test('The second waiter creates a separate order', function () {
+        pm.expect(pm.response.json().id).not.to.eql(pm.collectionVariables.get('lab10FirstOrderId'));
+      });
+      pm.collectionVariables.set('lab10SecondWaiterOrderId', pm.response.json().id);
+    language: text/javascript
+order: 3000

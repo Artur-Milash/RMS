@@ -169,3 +169,84 @@ variables:
   - key: lab5BillId
     value: ""
     disabled: false
+  - key: lab10IdempotencyKey
+    value: ""
+    disabled: false
+  - key: lab10OutageIdempotencyKey
+    value: ""
+    disabled: false
+  - key: lab10TableNumber
+    value: ""
+    disabled: false
+  - key: lab10TableId
+    value: ""
+    disabled: false
+  - key: lab10MenuItemId
+    value: ""
+    disabled: false
+  - key: lab10SecondWaiterLogin
+    value: ""
+    disabled: false
+  - key: lab10SecondWaiterId
+    value: ""
+    disabled: false
+  - key: lab10SecondWaiterToken
+    value: ""
+    disabled: false
+  - key: lab10OrderCountBefore
+    value: ""
+    disabled: false
+  - key: lab10FirstOrderId
+    value: ""
+    disabled: false
+  - key: lab10FirstOrderResponse
+    value: ""
+    disabled: false
+  - key: lab10SecondWaiterOrderId
+    value: ""
+    disabled: false
+  - key: lab10NoKeyFirstOrderId
+    value: ""
+    disabled: false
+  - key: lab10SecondTableNumber
+    value: ""
+    disabled: false
+  - key: lab10SecondTableId
+    value: ""
+    disabled: false
+  - key: lab10ResilienceTableNumber
+    value: ""
+    disabled: false
+  - key: lab10ResilienceTableId
+    value: ""
+    disabled: false
+  - key: lab10NoKeyFirstTableNumber
+    value: ""
+    disabled: false
+  - key: lab10NoKeyFirstTableId
+    value: ""
+    disabled: false
+  - key: lab10WaiterToken
+    value: ""
+    disabled: false
+  - key: lab10NoKeySecondTableNumber
+    value: ""
+    disabled: false
+  - key: lab10NoKeySecondTableId
+    value: ""
+    disabled: false
+  - key: lab10RecoveredOrderId
+    value: ""
+    disabled: false
+  - key: lab10ProbeIdempotencyKey
+    value: ""
+    disabled: false
+  - key: lab10ProbeIteration
+    value: ""
+    disabled: false
+  - key: lab10MissingItemTableNumber
+    value: ""
+    disabled: false
+  - key: lab10MissingItemTableId
+    value: ""
+    disabled: false

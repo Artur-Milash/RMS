@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 
 @Component
 public class OutboxEventRelay {
@@ -19,6 +20,11 @@ public class OutboxEventRelay {
     }
 
     @Scheduled(fixedDelayString = "${app.outbox.poll-interval-ms:1000}")
+    @SchedulerLock(
+            name = "order-outbox-publish",
+            lockAtLeastFor = "${app.shedlock.lock-at-least-for:1s}",
+            lockAtMostFor = "${app.shedlock.lock-at-most-for:30s}"
+    )
     public void publishPending() {
         for (OutboxEvent event : repository.findUnpublished(BATCH_SIZE)) {
             try {

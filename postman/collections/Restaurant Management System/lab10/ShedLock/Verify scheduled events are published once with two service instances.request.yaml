@@ -1,0 +1,56 @@
+$kind: http-request
+description: Run with two order-service instances sharing the same database.
+url: "{{baseUrl}}/reports/events"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () { pm.response.to.have.status(200); });
+      const baseUrl = pm.variables.get('baseUrl').replace(/\/+$/, '');
+      const orderIds = [
+        pm.collectionVariables.get('lab10FirstOrderId'),
+        pm.collectionVariables.get('lab10SecondWaiterOrderId')
+      ].map(String);
+      const deadline = Date.now() + 20000;
+      let completeSince = null;
+
+      function verifyEvents() {
+        pm.sendRequest({
+          url: `${baseUrl}/reports/events`,
+          method: 'GET',
+          header: { Accept: 'application/json' }
+        }, function (error, response) {
+          if (error || response.code !== 200) {
+            pm.test('Scheduled events can be queried', function () {
+              pm.expect(error || response.code).to.eql(null);
+            });
+            return;
+          }
+
+          const events = response.json();
+          const counts = orderIds.map(orderId => events.filter(event =>
+            event.eventType === 'ORDER_CREATED' && String(event.aggregateId) === orderId
+          ).length);
+          const complete = counts.every(count => count === 1);
+          if (complete && completeSince === null) {
+            completeSince = Date.now();
+          }
+          if (counts.some(count => count > 1) || (complete && Date.now() - completeSince >= 5000) || Date.now() >= deadline) {
+            pm.test('Each order event was delivered exactly once by the scheduled relay', function () {
+              pm.expect(counts).to.eql([1, 1]);
+            });
+            return;
+          }
+
+          if (!complete) {
+            completeSince = null;
+          }
+          setTimeout(verifyEvents, 500);
+        });
+      }
+
+      verifyEvents();
+    language: text/javascript
+order: 1000

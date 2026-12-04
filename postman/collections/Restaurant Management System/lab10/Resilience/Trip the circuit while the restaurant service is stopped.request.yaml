@@ -1,0 +1,27 @@
+$kind: http-request
+description: Stop the restaurant service, then run this request 10 times. Repeated failures should open the circuit and return 503.
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10WaiterToken}}
+  Idempotency-Key: "{{lab10OutageIdempotencyKey}}"
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10ResilienceTableId}},
+      "items": [
+        {
+          "menuItemId": {{lab10MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('A failed downstream lookup returns 503', function () { pm.response.to.have.status(503); });
+    language: text/javascript
+order: 2000

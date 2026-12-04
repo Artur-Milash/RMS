@@ -1,0 +1,30 @@
+$kind: http-request
+description: Restore the restaurant service, wait for the configured open interval, then run once. A 201 response shows the failed request was not cached and a half-open probe succeeded.
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10WaiterToken}}
+  Idempotency-Key: "{{lab10OutageIdempotencyKey}}"
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10ResilienceTableId}},
+      "items": [
+        {
+          "menuItemId": {{lab10MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('A half-open call succeeds after the restaurant service recovers', function () {
+        pm.response.to.have.status(201);
+      });
+      pm.collectionVariables.set('lab10RecoveredOrderId', pm.response.json().id);
+    language: text/javascript
+order: 4000

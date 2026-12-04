@@ -1,0 +1,26 @@
+$kind: http-request
+description: Run first with the restaurant service healthy and the circuit breaker closed. If a previous test opened it, restart order-service before running this check.
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10WaiterToken}}
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10MissingItemTableId}},
+      "items": [
+        {
+          "menuItemId": 999999999,
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('A missing menu item returns 404', function () { pm.response.to.have.status(404); });
+    language: text/javascript
+order: 1000

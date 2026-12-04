@@ -1,0 +1,30 @@
+$kind: http-request
+description: Run after the trip request. The open circuit should reject this request with 503 before calling the restaurant service.
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10WaiterToken}}
+  Idempotency-Key: "{{lab10OutageIdempotencyKey}}"
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10ResilienceTableId}},
+      "items": [
+        {
+          "menuItemId": {{lab10MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('The open circuit rejects the downstream call with 503', function () {
+        pm.response.to.have.status(503);
+        pm.expect(pm.response.json().message.toLowerCase()).to.include('circuit breaker is open');
+      });
+    language: text/javascript
+order: 3000

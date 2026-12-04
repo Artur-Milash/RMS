@@ -1,0 +1,37 @@
+$kind: http-request
+description: Run twice after the recovery request with the restaurant service healthy. These are two additional successful calls to complete the three half-open probes and close the circuit.
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{lab10WaiterToken}}
+  Idempotency-Key: "{{lab10ProbeIdempotencyKey}}"
+body:
+  type: json
+  content: |-
+    {
+      "tableId": {{lab10ProbeTableId}},
+      "items": [
+        {
+          "menuItemId": {{lab10MenuItemId}},
+          "quantity": 1
+        }
+      ]
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const iteration = Number(pm.collectionVariables.get('lab10ProbeIteration') || 0);
+      const tableId = iteration % 2 === 0
+        ? pm.collectionVariables.get('lab10FirstProbeTableId')
+        : pm.collectionVariables.get('lab10SecondProbeTableId');
+      pm.collectionVariables.set('lab10ProbeIteration', String(iteration + 1));
+      pm.collectionVariables.set('lab10ProbeTableId', tableId);
+      pm.collectionVariables.set('lab10ProbeIdempotencyKey', 'lab10-probe-' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('A successful half-open probe returns 201', function () { pm.response.to.have.status(201); });
+    language: text/javascript
+order: 5000

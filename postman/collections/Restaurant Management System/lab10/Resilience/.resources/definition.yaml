@@ -1,0 +1,6 @@
+$kind: collection
+description: |-
+  Run the 404 check first while the restaurant service is healthy.
+  Then stop the restaurant service and run the trip request 10 times.
+  Run the open-circuit check, restore the restaurant service, wait for the configured open interval, and run the recovery and half-open probes.
+order: 3000

@@ -10,6 +10,7 @@ import com.rms.contract.lookup.UserResponse;
 import com.rms.contract.lookup.CurrentUserRequest;
 import com.rms.order.integration.config.RestaurantIntegrationProperties;
 import com.rms.order.integration.exception.LookupNotFoundException;
+import com.rms.order.integration.exception.LookupRejectedException;
 import com.rms.order.integration.exception.LookupUnavailableException;
 import com.rms.order.integration.port.PriceLookup;
 import com.rms.order.integration.port.TableLookup;
@@ -94,10 +95,12 @@ public class GrpcRestaurantAdapter implements TableLookup, UserLookup, PriceLook
     }
 
     private RuntimeException map(StatusRuntimeException exception) {
-        if (exception.getStatus().getCode() == io.grpc.Status.Code.NOT_FOUND) {
-            return new LookupNotFoundException(exception.getStatus().getDescription());
-        }
-        return new LookupUnavailableException("Restaurant lookup unavailable");
+        return switch (exception.getStatus().getCode()) {
+            case NOT_FOUND -> new LookupNotFoundException(exception.getStatus().getDescription());
+            case UNAVAILABLE, DEADLINE_EXCEEDED ->
+                    new LookupUnavailableException("Restaurant lookup temporarily unavailable");
+            default -> new LookupRejectedException("Restaurant service rejected the lookup request");
+        };
     }
 
     @PreDestroy
