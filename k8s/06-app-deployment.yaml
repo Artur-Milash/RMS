@@ -1,14 +1,12 @@
+# DVO-L3-7F2A91
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: restaurant-management-system
-  namespace: omnino-nihilum
+  namespace: restaurant-management-system
   labels:
     app.kubernetes.io/name: restaurant-management-system
     app.kubernetes.io/part-of: restaurant-management-system
-    mascot: zucchini
-  annotations:
-    devops-lab/mascot-approved: "true"
 spec:
   replicas: 2
   selector:
@@ -19,9 +17,6 @@ spec:
       labels:
         app.kubernetes.io/name: restaurant-management-system
         app.kubernetes.io/part-of: restaurant-management-system
-        mascot: zucchini
-      annotations:
-        devops-lab/mascot-approved: "true"
     spec:
       initContainers:
         - name: wait-for-postgres
@@ -40,7 +35,7 @@ spec:
       containers:
         - name: application
           image: restaurant-management-system-devops:1.0.0
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080

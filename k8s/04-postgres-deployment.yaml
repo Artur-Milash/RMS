@@ -1,14 +1,12 @@
+# DVO-L3-7F2A91
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: postgres
-  namespace: omnino-nihilum
+  namespace: restaurant-management-system
   labels:
     app.kubernetes.io/name: postgres
     app.kubernetes.io/part-of: restaurant-management-system
-    mascot: zucchini
-  annotations:
-    devops-lab/mascot-approved: "true"
 spec:
   replicas: 1
   selector:
@@ -19,9 +17,6 @@ spec:
       labels:
         app.kubernetes.io/name: postgres
         app.kubernetes.io/part-of: restaurant-management-system
-        mascot: zucchini
-      annotations:
-        devops-lab/mascot-approved: "true"
     spec:
       containers:
         - name: postgres
