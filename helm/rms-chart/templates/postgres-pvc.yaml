@@ -1,0 +1,22 @@
+# DVO-L4-3C8B52
+{{- if .Values.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "rms-chart.postgresFullname" . }}-data
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rms-chart.labels" . | nindent 4 }}
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- with .Values.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.postgres.storageSize }}
+{{- end }}

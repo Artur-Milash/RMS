@@ -1,0 +1,47 @@
+# DVO-L4-3C8B52
+replicaCount: 1
+image:
+  repository: restaurant-management-system-devops
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+postgres:
+  image:
+    repository: postgres
+    tag: "17"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  storageSize: 2Gi
+  database: restaurant
+  username: restaurant
+  password: dev-only-not-a-real-password
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+application:
+  jwtSecret: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  jwtExpirationSeconds: "3600"
+  springProfilesActive: all
+  accessLogEnabled: "true"
+  dbUrl: jdbc:postgresql://postgres:5432/restaurant
+  dbUsername: restaurant
+  resources:
+    requests:
+      cpu: 250m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+service:
+  type: NodePort
+  port: 8080
+persistence:
+  enabled: true
+  storageClass: ""
+ingress:
+  enabled: false
+  className: nginx
+  host: rms.local
