@@ -1,0 +1,23 @@
+# DVO-L4-3C8B52
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "rms-chart.fullname" . }}-test
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rms-chart.labels" . | nindent 4 }}
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+    helm.sh/hook: test
+spec:
+  containers:
+    - name: wget
+      image: busybox:1.36
+      command:
+        - wget
+        - "-q"
+        - "-O"
+        - "-"
+        - "http://{{ include "rms-chart.fullname" . }}:{{ .Values.service.port }}/swagger-ui/index.html"
+  restartPolicy: Never

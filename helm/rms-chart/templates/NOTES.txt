@@ -1,0 +1,7 @@
+# DVO-L4-3C8B52
+The Restaurant Management System has been installed.
+
+Open Swagger UI with:
+kubectl port-forward --namespace {{ .Release.Namespace }} service/{{ include "rms-chart.fullname" . }} 18080:{{ .Values.service.port }}
+
+Then open http://127.0.0.1:18080/swagger-ui/index.html

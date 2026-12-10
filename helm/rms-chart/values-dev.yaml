@@ -1,0 +1,23 @@
+# DVO-L4-3C8B52
+replicaCount: 1
+image:
+  tag: "1.0.0"
+application:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+postgres:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+ingress:
+  enabled: false

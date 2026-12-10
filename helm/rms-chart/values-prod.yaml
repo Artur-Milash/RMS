@@ -1,0 +1,26 @@
+# DVO-L4-3C8B52
+replicaCount: 3
+image:
+  tag: "1.1.0"
+application:
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
+postgres:
+  replicaCount: 1
+  storageSize: 2Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+ingress:
+  enabled: true
+  className: nginx
+  host: rms.local

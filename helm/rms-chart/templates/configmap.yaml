@@ -1,0 +1,19 @@
+# DVO-L4-3C8B52
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "rms-chart.fullname" . }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rms-chart.labels" . | nindent 4 }}
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+data:
+  DB_URL: {{ printf "jdbc:postgresql://%s:5432/%s" (include "rms-chart.postgresFullname" .) .Values.postgres.database | quote }}
+  DB_USERNAME: {{ .Values.application.dbUsername | quote }}
+  JWT_EXPIRATION_SECONDS: {{ .Values.application.jwtExpirationSeconds | quote }}
+  POSTGRES_DB: {{ .Values.postgres.database | quote }}
+  POSTGRES_USER: {{ .Values.postgres.username | quote }}
+  SPRING_PROFILES_ACTIVE: {{ .Values.application.springProfilesActive | quote }}
+  SERVER_TOMCAT_ACCESSLOG_ENABLED: {{ .Values.application.accessLogEnabled | quote }}
